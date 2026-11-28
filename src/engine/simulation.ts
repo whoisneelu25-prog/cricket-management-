@@ -995,12 +995,13 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
 
   // Skill disparity: +bowlerSkill -batterMatchupSkill
   // Ensure middle-order and lower-order batters have strong matchup floors so they regularly build 50+ scores
+  // Slightly reduced floors for user to make game a touch harder (thrilling, not impossible)
   const effectiveBatterMatchupSkill =
     ctx.isUserBatting || format === 'TEST'
       ? isLowerOrder
-        ? Math.max(batterMatchupSkill, ctx.isUserBatting ? 85 : 80)
+        ? Math.max(batterMatchupSkill, ctx.isUserBatting ? 80 : 80)
         : isMiddleOrder
-        ? Math.max(batterMatchupSkill, ctx.isUserBatting ? 89 : 84)
+        ? Math.max(batterMatchupSkill, ctx.isUserBatting ? 84 : 84)
         : batterMatchupSkill
       : batterMatchupSkill;
 
@@ -1009,14 +1010,21 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
   let finalWicketProb = baseWicketProb * (1 + skillDelta + bowlerFormMod - batterFormMod) * aggressionWicketRisk * settledDiscount;
 
   // Middle Order (#4-#7) & Lower Order (#8-#11) Partnership & Scoring Boost
+  // RANDOMIZED: Not every partnership is guaranteed — simulates thriller collapses + stabilising stands
   if (ctx.isUserBatting || format === 'TEST') {
-    if (isMiddleOrder) {
-      finalWicketProb *= ctx.isUserBatting ? 0.88 : 0.94;
-      aggressionRunFactor *= ctx.isUserBatting ? 1.15 : 1.05;
-    } else if (isLowerOrder) {
-      finalWicketProb *= ctx.isUserBatting ? 0.89 : 0.94;
-      aggressionRunFactor *= ctx.isUserBatting ? 1.20 : 1.07;
+    const partnershipRoll = activeRandom();
+    // ~52% chance middle-order gets protection, ~45% lower-order — rest = cluster of wickets can happen
+    const partnershipChance = isMiddleOrder ? 0.52 : (isLowerOrder ? 0.45 : 1.0);
+    if (partnershipRoll < partnershipChance) {
+      if (isMiddleOrder) {
+        finalWicketProb *= ctx.isUserBatting ? 0.92 : 0.96;
+        aggressionRunFactor *= ctx.isUserBatting ? 1.08 : 1.03;
+      } else if (isLowerOrder) {
+        finalWicketProb *= ctx.isUserBatting ? 0.93 : 0.96;
+        aggressionRunFactor *= ctx.isUserBatting ? 1.10 : 1.04;
+      }
     }
+    // If roll fails (48-55% of time), no protection → cluster of wickets can happen naturally
   }
 
   if (format === 'TEST') {
@@ -1077,14 +1085,14 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
   if (effectiveFieldPreset === 'DEFENSIVE_BOUNDARY') finalWicketProb *= 0.82;
   if (effectiveFieldPreset === 'DEATH_PROTECT' && format !== 'TEST') finalWicketProb *= 0.94;
 
-  // Natural managerial composure & balance without artificial over-number gatekeeping ("go with the flow")
+  // Natural managerial composure & balance — slightly reduced user advantage for more thrilling games
   if (ctx.isUserBatting) {
     if (format === 'TEST') {
-      finalWicketProb *= 0.94;
-      aggressionRunFactor *= 1.07;
+      finalWicketProb *= 0.97;   // was 0.94 — slight nerf, still a small edge
+      aggressionRunFactor *= 1.04;
     } else {
-      finalWicketProb *= 0.92;
-      aggressionRunFactor *= 1.06;
+      finalWicketProb *= 0.96;   // was 0.92 — reduced advantage for white-ball too
+      aggressionRunFactor *= 1.03;
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {
@@ -1092,14 +1100,14 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
       aggressionRunFactor *= 0.92;
     } else {
       // White-ball (ODI/T20I): Nerf opponent batters when user is bowling
-      // Especially in the 2nd innings chase to prevent unstoppable batting blitzes
+      // Reduced multipliers to prevent 4-wicket overs (was 1.28/1.15)
       const isSecondInnChase = Boolean(ctx.isSecondInnings || (ctx.targetRuns && ctx.targetRuns > 0));
       if (isSecondInnChase) {
-        finalWicketProb *= 1.28;
-        aggressionRunFactor *= 0.85;
+        finalWicketProb *= 1.14;   // was 1.28 — realistic chase pressure, not collapse every game
+        aggressionRunFactor *= 0.88;
       } else {
-        finalWicketProb *= 1.15;
-        aggressionRunFactor *= 0.90;
+        finalWicketProb *= 1.08;   // was 1.15
+        aggressionRunFactor *= 0.93;
       }
     }
   }
