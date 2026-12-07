@@ -834,6 +834,24 @@ export default function App() {
 
   return (
     <div className="flex h-screen bg-[#000000] text-[#e8edf2] overflow-hidden select-none font-sans relative">
+      {/* Subtle Floodlit Stadium Atmosphere Underlay */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: 'url(/assets/stadiums/chepauk-night.jpg)',
+            opacity: 0.14,
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 25%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.88) 75%, #000000 100%)',
+          }}
+        />
+      </div>
+
       {/* Dugout SVG Pitch Background underlay */}
       <PitchBackground />
 
