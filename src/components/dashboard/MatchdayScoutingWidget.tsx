@@ -11,7 +11,7 @@ export const MatchdayScoutingWidget: React.FC<MatchdayScoutingWidgetProps> = ({
   nextMatch,
   opponentName,
 }) => {
-  if (!nextMatch) {
+  if (!nextMatch || !nextMatch.pitch || !nextMatch.weather) {
     return (
       <div className="bg-[#070a0e] border border-[#1e2733] rounded-xl p-4 sm:p-5 flex flex-col justify-center items-center text-center">
         <CloudSun className="w-6 h-6 text-[#8b97a3] mb-2" />

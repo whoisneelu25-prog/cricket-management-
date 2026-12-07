@@ -9,7 +9,7 @@ interface SquadReadinessWidgetProps {
 }
 
 const getFormatRating = (p: Player, fmt: MatchFormat): number =>
-  fmt === 'TEST' ? p.testRating : fmt === 'ODI' ? p.odiRating : p.t20Rating;
+  (fmt === 'TEST' ? p.testRating : fmt === 'ODI' ? p.odiRating : p.t20Rating) ?? 75;
 
 export const SquadReadinessWidget: React.FC<SquadReadinessWidgetProps> = ({
   squad,
