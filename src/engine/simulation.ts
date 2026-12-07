@@ -1101,8 +1101,14 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {
-      finalWicketProb *= 1.08;   // fair & equal Test bowling
-      aggressionRunFactor *= 0.94;
+      if (ctx.isSecondInnings) {
+        // Opponent's 2nd batting innings in Test: worn pitch & declaration/setting-target pressure
+        finalWicketProb *= 1.15;
+        aggressionRunFactor *= 0.90;
+      } else {
+        finalWicketProb *= 1.08;   // fair & equal Test bowling
+        aggressionRunFactor *= 0.94;
+      }
     } else {
       // White-ball (ODI/T20I): Nerf opponent batters when user is bowling
       // Reduced multipliers to prevent 4-wicket overs (was 1.28/1.15)
