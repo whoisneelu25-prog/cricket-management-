@@ -150,7 +150,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-5 select-none pb-10 text-[#e8edf2] max-w-7xl mx-auto">
       {/* 1. Calendar Advancement Control Bar */}
-      <div className="bg-[#070a0e] border border-[#1e2733] rounded-xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-lg">
+      <div className="bg-[#070a0e]/90 backdrop-blur-md border border-[#1e2733] rounded-xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-lg">
         <div className="flex items-center space-x-3">
           <div className="bg-[#10151c] border border-[#e2b64a]/30 px-3 py-1.5 rounded-lg flex items-center gap-2.5">
             <Calendar className="w-4 h-4 text-[#e2b64a]" />
@@ -256,20 +256,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* 2. PROMINENT NEXT INTERNATIONAL MATCH HERO STAGE */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#1e2733] shadow-2xl bg-[#070a0e]">
+      <div className="relative rounded-2xl overflow-hidden border border-[#1e2733] border-t-2 border-t-[#e2b64a] shadow-2xl bg-[#070a0e]">
         {/* Stadium Background Photo with Scrim Gradients */}
         <div className="absolute inset-0 z-0">
           <img
             src={stadiumImage}
             alt="Stadium Atmosphere"
-            className="w-full h-full object-cover object-center filter brightness-[0.45] saturate-[0.85] contrast-[1.1]"
+            className="w-full h-full object-cover object-center filter brightness-[0.55] saturate-[0.95] contrast-[1.08]"
             onError={(e) => {
               (e.currentTarget as HTMLElement).style.display = 'none';
             }}
           />
-          {/* Dual wash scrims inspired by .v2-mt-wash-a / .v2-mt-wash-b */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/85 to-[#000000]/50" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070a0e] via-transparent to-[#000000]/70" />
+          {/* Dual wash scrims */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/95 via-[#000000]/80 to-[#000000]/45" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070a0e] via-transparent to-[#000000]/65" />
         </div>
 
         {/* Content Layer */}
@@ -277,8 +277,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Top Kicker Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1e2733]/80 pb-3">
             <div className="flex items-center space-x-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#e2b64a] animate-pulse" />
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#e2b64a] font-display">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#e2b64a] font-display flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 text-[#e2b64a]" />
                 Next International Fixture
               </span>
               {nextMatch && (
