@@ -32,6 +32,9 @@ import { MatchdayScoutingWidget } from './MatchdayScoutingWidget';
 import { DressingRoomWidget } from './DressingRoomWidget';
 import { RivalryTrackerWidget } from './RivalryTrackerWidget';
 import { BoardConfidenceWidget } from './BoardConfidenceWidget';
+import { TacticalIntelligenceSuite } from './TacticalIntelligenceSuite';
+import { CareerCommandCenter } from './CareerCommandCenter';
+import { ManagerActionsHub } from './ManagerActionsHub';
 
 interface DashboardViewProps {
   career: CareerSave;
@@ -814,6 +817,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           onNavigateToRankings={onNavigateToRankings}
         />
       </div>
+
+      {/* 20-Feature Advanced Suites: Tactical Intelligence, Career Dynasty & Manager Actions */}
+      <TacticalIntelligenceSuite
+        career={career}
+        squad={squad}
+        nextMatch={nextMatch}
+        opponentName={opponent?.shortName}
+        onSelectPlayer={onSelectPlayer}
+      />
+
+      <CareerCommandCenter
+        career={career}
+        squad={squad}
+        onSelectPlayer={onSelectPlayer}
+      />
+
+      <ManagerActionsHub
+        career={career}
+        squad={squad}
+        onSelectPlayer={onSelectPlayer}
+        onNavigateToSquad={onNavigateToSquad}
+        onRestSquadDay={onRestSquadDay}
+      />
     </div>
   );
 };
