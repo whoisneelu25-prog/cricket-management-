@@ -30,6 +30,8 @@ import { MilestoneWatchWidget } from './MilestoneWatchWidget';
 import { SquadReadinessWidget } from './SquadReadinessWidget';
 import { MatchdayScoutingWidget } from './MatchdayScoutingWidget';
 import { DressingRoomWidget } from './DressingRoomWidget';
+import { RivalryTrackerWidget } from './RivalryTrackerWidget';
+import { BoardConfidenceWidget } from './BoardConfidenceWidget';
 
 interface DashboardViewProps {
   career: CareerSave;
@@ -663,21 +665,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setResultsFilter('USER')}
-                className={`text-[10px] font-bold px-2 py-0.5 rounded transition ${
-                  resultsFilter === 'USER'
-                    ? 'bg-[#2c2412] text-[#ffe9a8] border border-[#e2b64a]/50'
-                    : 'text-[#8b97a3] hover:text-white'
-                }`}
+                className={`text-[10px] font-bold px-2 py-0.5 rounded transition ${resultsFilter === 'USER'
+                  ? 'bg-[#2c2412] text-[#ffe9a8] border border-[#e2b64a]/50'
+                  : 'text-[#8b97a3] hover:text-white'
+                  }`}
               >
                 My Country
               </button>
               <button
                 onClick={() => setResultsFilter('ALL')}
-                className={`text-[10px] font-bold px-2 py-0.5 rounded transition ${
-                  resultsFilter === 'ALL'
-                    ? 'bg-[#2c2412] text-[#ffe9a8] border border-[#e2b64a]/50'
-                    : 'text-[#8b97a3] hover:text-white'
-                }`}
+                className={`text-[10px] font-bold px-2 py-0.5 rounded transition ${resultsFilter === 'ALL'
+                  ? 'bg-[#2c2412] text-[#ffe9a8] border border-[#e2b64a]/50'
+                  : 'text-[#8b97a3] hover:text-white'
+                  }`}
               >
                 All World
               </button>
@@ -799,6 +799,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <DressingRoomWidget
           squad={squad}
           onSelectPlayer={onSelectPlayer}
+        />
+      </div>
+
+      {/* Form, Head-to-Head & Board Confidence Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <RivalryTrackerWidget
+          career={career}
+          nextOpponentId={oppTeamId}
+          nextOpponentName={opponent?.shortName}
+        />
+        <BoardConfidenceWidget
+          career={career}
+          onNavigateToRankings={onNavigateToRankings}
         />
       </div>
     </div>

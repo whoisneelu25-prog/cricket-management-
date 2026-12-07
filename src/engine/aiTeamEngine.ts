@@ -995,22 +995,28 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
 
     const fNames = ACADEMY_FIRST_NAMES[cId] || ['Alex', 'Sam', 'Jordan'];
     const lNames = ACADEMY_LAST_NAMES[cId] || ['Smith', 'Patel', 'Khan'];
-    const firstName = fNames[Math.floor(rand() * fNames.length)];
-    const lastName = lNames[Math.floor(rand() * lNames.length)];
-    const capFirst = firstName.charAt(0).toUpperCase() + firstName.slice(1);
-    const capLast = lastName.charAt(0).toUpperCase() + lastName.slice(1);
+    const slotRoles: PlayerRole[] = [
+      rand() > 0.35 ? 'BATTER' : 'WICKETKEEPER_BATTER',
+      'BOWLER',
+      'ALL_ROUNDER',
+    ];
 
-    const role = roles[(idx + Math.floor(rand() * roles.length)) % roles.length];
-    const age = 18 + Math.floor(rand() * 3); // 18-20
-    const potential = 90;
-    const baseSkill = 75 + Math.floor(rand() * 6); // 75-80 starting ability
-    const isSpinner =
-      cId === 'IND' || cId === 'SL' || cId === 'AFG' || cId === 'BAN'
-        ? rand() > 0.45
-        : rand() > 0.7;
+    slotRoles.forEach((role, slot) => {
+      const firstName = fNames[(idx + slot + Math.floor(rand() * fNames.length)) % fNames.length];
+      const lastName = lNames[(idx + slot * 2 + Math.floor(rand() * lNames.length)) % lNames.length];
+      const capFirst = firstName.charAt(0).toUpperCase() + firstName.slice(1);
+      const capLast = lastName.charAt(0).toUpperCase() + lastName.slice(1);
 
-    const newPlayerId = `PLY_ACAD_${cId}_2026_${idx + 1}`;
-    emerging.push({
+      const age = 18 + Math.floor(rand() * 3); // 18-20
+      const potential = 90;
+      const baseSkill = 75 + Math.floor(rand() * 6); // 75-80 starting ability
+      const isSpinner =
+        cId === 'IND' || cId === 'SL' || cId === 'AFG' || cId === 'BAN'
+          ? rand() > 0.45
+          : rand() > 0.7;
+
+      const newPlayerId = slot === 0 ? `PLY_ACAD_${cId}_2026_${idx + 1}` : `PLY_ACAD_${cId}_2026_${idx + 1}_${slot + 1}`;
+      emerging.push({
       id: newPlayerId,
       name: `${capFirst} ${capLast}`,
       shortName: `${capFirst.charAt(0)}. ${capLast}`,
@@ -1079,6 +1085,7 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
         lastUpdated: '2026-11-15',
         verified: true,
       },
+    });
     });
   });
 
