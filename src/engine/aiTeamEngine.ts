@@ -808,6 +808,47 @@ const ACADEMY_LAST_NAMES: Record<string, string[]> = {
   ZIM: ['Bennett', 'Madhevere', 'Muzarabani', 'Myers', 'Marumani', 'Gwandu', 'Ngarava', 'Masakadza'],
 };
 
+function pickUniqueAcademyName(
+  countryId: string,
+  rand: () => number,
+  usedNames: Set<string>
+): { firstName: string; lastName: string; fullName: string; shortName: string } {
+  const fNames = ACADEMY_FIRST_NAMES[countryId] || ['Alex', 'Sam', 'Jordan'];
+  const lNames = ACADEMY_LAST_NAMES[countryId] || ['Smith', 'Patel', 'Khan'];
+
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const rawF = fNames[Math.floor(rand() * fNames.length)];
+    const rawL = lNames[Math.floor(rand() * lNames.length)];
+    const capFirst = rawF.charAt(0).toUpperCase() + rawF.slice(1);
+    const capLast = rawL.charAt(0).toUpperCase() + rawL.slice(1);
+    const fullName = `${capFirst} ${capLast}`;
+    if (!usedNames.has(fullName.toLowerCase())) {
+      usedNames.add(fullName.toLowerCase());
+      return {
+        firstName: capFirst,
+        lastName: capLast,
+        fullName,
+        shortName: `${capFirst.charAt(0)}. ${capLast}`,
+      };
+    }
+  }
+
+  // Fallback with distinct middle initial if all 64 combinations are exhausted
+  const rawF = fNames[Math.floor(rand() * fNames.length)];
+  const rawL = lNames[Math.floor(rand() * lNames.length)];
+  const capFirst = rawF.charAt(0).toUpperCase() + rawF.slice(1);
+  const capLast = rawL.charAt(0).toUpperCase() + rawL.slice(1);
+  const mid = String.fromCharCode(65 + Math.floor(rand() * 26));
+  const fullName = `${capFirst} ${mid}. ${capLast}`;
+  usedNames.add(fullName.toLowerCase());
+  return {
+    firstName: capFirst,
+    lastName: capLast,
+    fullName,
+    shortName: `${capFirst.charAt(0)}. ${capLast}`,
+  };
+}
+
 /**
  * Annual season rollover: ages players +1 year, handles realistic veteran retirements,
  * and promotes young academy talents across international cricket!
@@ -864,34 +905,37 @@ export function processAnnualPlayerLifecycle(
     };
   });
 
-  // 2. Promote 1 young academy talent for each Core 12 Test nation every new season
+  // 2. Promote 3 young academy talents for each Core 12 Test nation every new season
   const coreNations = ['IND', 'AUS', 'ENG', 'PAK', 'RSA', 'NZL', 'SL', 'BAN', 'WI', 'AFG', 'IRE', 'ZIM'];
-  const roles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'WICKETKEEPER_BATTER'];
+  const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER'];
+  const usedNames = new Set<string>([
+    ...ALL_PLAYERS.map((p) => p.name.toLowerCase()),
+    ...(career.emergingPlayers || []).map((p) => p.name.toLowerCase()),
+  ]);
 
   coreNations.forEach((cId, idx) => {
     const team = INTERNATIONAL_TEAMS.find((t) => t.id === cId);
     if (!team) return;
 
-    const fNames = ACADEMY_FIRST_NAMES[cId] || ['Alex', 'Sam', 'Jordan'];
-    const lNames = ACADEMY_LAST_NAMES[cId] || ['Smith', 'Patel', 'Khan'];
-    const firstName = fNames[Math.floor(rand() * fNames.length)];
-    const lastName = lNames[Math.floor(rand() * lNames.length)];
-    const capFirst = firstName.charAt(0).toUpperCase() + firstName.slice(1);
-    const capLast = lastName.charAt(0).toUpperCase() + lastName.slice(1);
+    slotRoles.forEach((baseRole, slot) => {
+      const role =
+        slot === 0 && rand() > 0.65 ? 'WICKETKEEPER_BATTER' : baseRole;
+      const { fullName, shortName } = pickUniqueAcademyName(cId, rand, usedNames);
+      const age = 18 + Math.floor(rand() * 3); // 18-20
+      const potential = 90;
+      const baseSkill = 75 + Math.floor(rand() * 6); // 75-80 starting ability
+      const isSpinner =
+        cId === 'IND' || cId === 'SL' || cId === 'AFG' || cId === 'BAN'
+          ? rand() > 0.45
+          : rand() > 0.7;
 
-    const role = roles[(newYear + idx) % roles.length];
-    const age = 18 + Math.floor(rand() * 3); // 18-20
-    const potential = 90;
-    const baseSkill = 75 + Math.floor(rand() * 6); // 75-80 starting ability
-    const isSpinner = cId === 'IND' || cId === 'SL' || cId === 'AFG' || cId === 'BAN' ? rand() > 0.45 : rand() > 0.7;
+      const newPlayerId = `PLY_ACAD_${cId}_${newYear}_${idx + 1}_${slot + 1}`;
+      if (career.emergingPlayers!.some((p) => p.id === newPlayerId)) return;
 
-    const newPlayerId = `PLY_ACAD_${cId}_${newYear}_${idx + 1}`;
-    if (career.emergingPlayers!.some((p) => p.id === newPlayerId)) return;
-
-    const newPlayer: Player = {
-      id: newPlayerId,
-      name: `${capFirst} ${capLast}`,
-      shortName: `${capFirst.charAt(0)}. ${capLast}`,
+      const newPlayer: Player = {
+        id: newPlayerId,
+        name: fullName,
+        shortName,
       countryId: cId,
       countryName: team.name,
       age,
@@ -971,6 +1015,7 @@ export function processAnnualPlayerLifecycle(
         relatedPlayerId: newPlayerId,
       });
     }
+    });
   });
 
   // 3. Refresh AI squads & user sanitized squads so retired players are replaced cleanly
@@ -989,25 +1034,17 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
   const roles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'WICKETKEEPER_BATTER'];
   const emerging: Player[] = [];
 
+  const usedInitialNames = new Set<string>(ALL_PLAYERS.map((p) => p.name.toLowerCase()));
+
   coreNations.forEach((cId, idx) => {
     const team = INTERNATIONAL_TEAMS.find((t) => t.id === cId);
     if (!team) return;
 
-    const fNames = ACADEMY_FIRST_NAMES[cId] || ['Alex', 'Sam', 'Jordan'];
-    const lNames = ACADEMY_LAST_NAMES[cId] || ['Smith', 'Patel', 'Khan'];
-    // Generate 20 new-gen players per nation so every team has a deep selection pool across years
-    const slotRoles: PlayerRole[] = Array.from({ length: 20 }, (_, i) => {
-      if (i % 5 === 0) return 'WICKETKEEPER_BATTER';
-      if (i % 3 === 1) return 'BOWLER';
-      if (i % 4 === 2) return 'ALL_ROUNDER';
-      return 'BATTER';
-    });
+    // Start with 4 initial new-gen players per nation; more arrive each new year
+    const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'WICKETKEEPER_BATTER'];
 
     slotRoles.forEach((role, slot) => {
-      const firstName = fNames[(idx + slot + Math.floor(rand() * fNames.length)) % fNames.length];
-      const lastName = lNames[(idx + slot * 2 + Math.floor(rand() * lNames.length)) % lNames.length];
-      const capFirst = firstName.charAt(0).toUpperCase() + firstName.slice(1);
-      const capLast = lastName.charAt(0).toUpperCase() + lastName.slice(1);
+      const { fullName, shortName } = pickUniqueAcademyName(cId, rand, usedInitialNames);
 
       const age = 18 + Math.floor(rand() * 3); // 18-20
       const potential = 90;
@@ -1020,8 +1057,8 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
       const newPlayerId = slot === 0 ? `PLY_ACAD_${cId}_2026_${idx + 1}` : `PLY_ACAD_${cId}_2026_${idx + 1}_${slot + 1}`;
       emerging.push({
       id: newPlayerId,
-      name: `${capFirst} ${capLast}`,
-      shortName: `${capFirst.charAt(0)}. ${capLast}`,
+      name: fullName,
+      shortName,
       countryId: cId,
       countryName: team.name,
       age,
