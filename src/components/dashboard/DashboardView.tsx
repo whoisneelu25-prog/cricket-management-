@@ -26,6 +26,8 @@ import { CalendarAdvanceMode, CalendarAdvancementResult } from '../../engine/wor
 import { isTerminalMatchStatus } from '../../engine/matchEngine';
 import { CountryFlag } from '../common/CountryFlag';
 import { getStadiumImageSrc } from '../../data/stadiumImages';
+import { MilestoneWatchWidget } from './MilestoneWatchWidget';
+import { SquadReadinessWidget } from './SquadReadinessWidget';
 
 interface DashboardViewProps {
   career: CareerSave;
@@ -771,6 +773,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Next-Level Analytics Row: Squad Readiness & Milestone Watch */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <SquadReadinessWidget
+          squad={squad}
+          onNavigateToSquad={onNavigateToSquad}
+          onSelectPlayer={onSelectPlayer}
+        />
+        <MilestoneWatchWidget
+          squad={squad}
+          onSelectPlayer={onSelectPlayer}
+        />
       </div>
     </div>
   );
