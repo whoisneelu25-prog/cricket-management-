@@ -166,7 +166,20 @@ export function processSquadTrainingDay(
     let changedAttr = 'technique';
     let feedback: PlayerDevelopmentDelta['feedback'] = 'Developing steadily';
 
-    if (p.age >= 34 && Math.random() < 0.25) {
+    const formScore = p.currentForm ?? 70;
+    const isFormSlump = formScore < 45;
+    const isAgingDecline = p.age >= 33 && formScore < 68;
+
+    if ((isFormSlump || isAgingDecline) && Math.random() < 0.35) {
+      // Form-based & age-based overall decline
+      p.attributes.pace = Math.max(30, +(p.attributes.pace - 0.15).toFixed(2));
+      p.attributes.stamina = Math.max(55, +(p.attributes.stamina - 0.15).toFixed(2));
+      p.testRating = Math.max(55, p.testRating - 1);
+      p.odiRating = Math.max(55, p.odiRating - 1);
+      p.t20Rating = Math.max(55, p.t20Rating - 1);
+      changedAttr = isFormSlump ? 'form slump' : 'age & form';
+      feedback = 'Declining';
+    } else if (p.age >= 34 && Math.random() < 0.25) {
       // Natural physical decline for veterans
       p.attributes.pace = Math.max(30, +(p.attributes.pace - 0.1).toFixed(2));
       p.attributes.stamina = Math.max(60, +(p.attributes.stamina - 0.1).toFixed(2));

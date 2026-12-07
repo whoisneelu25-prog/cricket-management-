@@ -995,11 +995,13 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
 
     const fNames = ACADEMY_FIRST_NAMES[cId] || ['Alex', 'Sam', 'Jordan'];
     const lNames = ACADEMY_LAST_NAMES[cId] || ['Smith', 'Patel', 'Khan'];
-    const slotRoles: PlayerRole[] = [
-      rand() > 0.35 ? 'BATTER' : 'WICKETKEEPER_BATTER',
-      'BOWLER',
-      'ALL_ROUNDER',
-    ];
+    // Generate 20 new-gen players per nation so every team has a deep selection pool across years
+    const slotRoles: PlayerRole[] = Array.from({ length: 20 }, (_, i) => {
+      if (i % 5 === 0) return 'WICKETKEEPER_BATTER';
+      if (i % 3 === 1) return 'BOWLER';
+      if (i % 4 === 2) return 'ALL_ROUNDER';
+      return 'BATTER';
+    });
 
     slotRoles.forEach((role, slot) => {
       const firstName = fNames[(idx + slot + Math.floor(rand() * fNames.length)) % fNames.length];
