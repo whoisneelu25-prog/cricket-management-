@@ -28,6 +28,8 @@ import { CountryFlag } from '../common/CountryFlag';
 import { getStadiumImageSrc } from '../../data/stadiumImages';
 import { MilestoneWatchWidget } from './MilestoneWatchWidget';
 import { SquadReadinessWidget } from './SquadReadinessWidget';
+import { MatchdayScoutingWidget } from './MatchdayScoutingWidget';
+import { DressingRoomWidget } from './DressingRoomWidget';
 
 interface DashboardViewProps {
   career: CareerSave;
@@ -783,6 +785,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           onSelectPlayer={onSelectPlayer}
         />
         <MilestoneWatchWidget
+          squad={squad}
+          onSelectPlayer={onSelectPlayer}
+        />
+      </div>
+
+      {/* Cricket 26 Matchday Scouting & Dressing Room Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <MatchdayScoutingWidget
+          nextMatch={nextMatch}
+          opponentName={opponent?.shortName}
+        />
+        <DressingRoomWidget
           squad={squad}
           onSelectPlayer={onSelectPlayer}
         />
