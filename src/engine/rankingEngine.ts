@@ -431,23 +431,25 @@ export function computeAllPlayerRankings(
         const isEligible = stats.matches >= minMat;
 
         let baseRating = fmt === 'TEST' ? p.testRating : fmt === 'ODI' ? p.odiRating : p.t20Rating;
+        // Realistic live form factor: currentForm (0-100) directly impacts ICC player rankings
+        const liveFormMod = ((p.currentForm ?? 70) - 70) * 0.25;
 
-        // Attribute & Performance formula
+        // Attribute & Performance formula (stats + live form)
         if (cat === 'BATTER') {
           const avgBonus = Math.min(15, Math.max(-10, (stats.average - 38) * 0.4));
           const srBonus = fmt === 'TEST' ? 0 : fmt === 'ODI' ? (stats.strikeRate - 85) * 0.1 : (stats.strikeRate - 130) * 0.15;
           const simFormBonus = (simStats?.runs || 0) > 200 ? 3 : 0;
-          baseRating = Math.max(30, Math.min(99, Math.round(baseRating + avgBonus + srBonus + simFormBonus)));
+          baseRating = Math.max(30, Math.min(99, Math.round(baseRating + avgBonus + srBonus + simFormBonus + liveFormMod)));
         } else if (cat === 'BOWLER') {
           const avgBonus = stats.bowlingAverage > 0 ? Math.min(15, Math.max(-10, (28 - stats.bowlingAverage) * 0.5)) : 0;
           const econBonus = fmt === 'TEST' ? (3.2 - stats.economy) * 2 : (5.5 - stats.economy) * 1.5;
           const simFormBonus = (simStats?.wickets || 0) >= 10 ? 3 : 0;
-          baseRating = Math.max(30, Math.min(99, Math.round(baseRating + avgBonus + econBonus + simFormBonus)));
+          baseRating = Math.max(30, Math.min(99, Math.round(baseRating + avgBonus + econBonus + simFormBonus + liveFormMod)));
         } else {
           // All-Rounder
           const batPart = stats.average * 0.45;
           const bowlPart = stats.wickets > 0 ? Math.max(0, 35 - stats.bowlingAverage) * 0.5 : 0;
-          baseRating = Math.max(30, Math.min(99, Math.round(baseRating * 0.7 + batPart + bowlPart)));
+          baseRating = Math.max(30, Math.min(99, Math.round(baseRating * 0.7 + batPart + bowlPart + liveFormMod)));
         }
 
         const prevList = prevRankings?.[fmt]?.[cat] || [];

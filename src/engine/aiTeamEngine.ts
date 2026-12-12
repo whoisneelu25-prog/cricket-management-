@@ -895,7 +895,35 @@ export function processAnnualPlayerLifecycle(
           relatedTeamId: baseP.countryId,
           relatedPlayerId: baseP.id,
         });
+        if (baseP.countryId === career.selectedTeamId) {
+          career.notifications = career.notifications || [];
+          career.notifications.unshift({
+            id: `notif_retire_${baseP.id}_${newYear}`,
+            title: `Retirement Alert: ${eff.name}`,
+            message: `${eff.name} (age ${nextAge}) has retired from international cricket. Update your squad before the next tour/match!`,
+            type: 'SQUAD_ANNOUNCEMENT',
+            date: `${newYear}-01-02`,
+            read: false,
+            actionTab: 'SQUAD_MANAGEMENT',
+          });
+        }
         return;
+      }
+    }
+
+    if (baseP.countryId === career.selectedTeamId && nextAge >= 36) {
+      career.notifications = career.notifications || [];
+      const warnId = `notif_retire_warn_${baseP.id}_${newYear}`;
+      if (!career.notifications.some((n) => n.id === warnId)) {
+        career.notifications.unshift({
+          id: warnId,
+          title: `Veteran Retirement Watch: ${eff.name}`,
+          message: `${eff.name} is now ${nextAge} and may retire soon. Consider grooming a replacement before upcoming tours.`,
+          type: 'SQUAD_ANNOUNCEMENT',
+          date: `${newYear}-01-02`,
+          read: false,
+          actionTab: 'DOMESTIC_YOUTH',
+        });
       }
     }
 
