@@ -52,6 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'DASHBOARD', label: 'Dashboard', icon: LayoutDashboard, sectionHeader: 'Overview' },
     { id: 'MY_TEAM', label: 'My Country', icon: Flag, sectionHeader: 'National Squad' },
     { id: 'SQUAD_MANAGEMENT', label: 'Squad Management', icon: Users },
+    { id: 'DOMESTIC_YOUTH', label: 'Domestic & Youth', icon: Activity },
     { id: 'PLAYER_DEVELOPMENT', label: 'Player Training', icon: Activity },
     { id: 'TACTICS', label: 'Team Tactics', icon: Shield },
     { id: 'PLAYERS', label: 'Player Database', icon: Search },

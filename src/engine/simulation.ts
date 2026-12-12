@@ -1096,8 +1096,9 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
       finalWicketProb *= 0.94;   // user-friendly Test batting
       aggressionRunFactor *= 1.07;
     } else {
-      finalWicketProb *= 0.96;   // white-ball slightly harder than before
-      aggressionRunFactor *= 1.03;
+      // +5% harder in T20I and ODI as requested (was 0.96 / 1.03)
+      finalWicketProb *= 1.01;
+      aggressionRunFactor *= 0.98;
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {

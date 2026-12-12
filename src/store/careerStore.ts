@@ -76,6 +76,7 @@ const STORAGE_KEY = 'icm_career_save_v1';
 export type MainNavigationTab =
   | 'DASHBOARD'
   | 'SQUAD_MANAGEMENT'
+  | 'DOMESTIC_YOUTH'
   | 'TEAM_SELECTION'
   | 'TACTICS'
   | 'FIXTURES'

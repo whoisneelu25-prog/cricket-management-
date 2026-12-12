@@ -17,6 +17,7 @@ import {
 } from './types/cricket';
 import {
   MainNavigationTab,
+  addPlayerToFormatSquad,
   loadSavedCareerFromStorage,
   saveCareerToStorage,
   clearCareerStorage,
@@ -48,6 +49,7 @@ import { TopBar } from './components/navigation/TopBar';
 import { Sidebar } from './components/navigation/Sidebar';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { SquadView } from './components/squad/SquadView';
+import { DomesticYouthView } from './components/squad/DomesticYouthView';
 import { TeamSelectionView } from './components/team/TeamSelectionView';
 import { TacticsView } from './components/tactics/TacticsView';
 import { PlayersView } from './components/players/PlayersView';
@@ -106,6 +108,7 @@ const TAB_LABELS: Record<MainNavigationTab, string> = {
   DASHBOARD: 'Dashboard',
   MY_TEAM: 'National Team',
   SQUAD_MANAGEMENT: 'Squad & Pool',
+  DOMESTIC_YOUTH: 'Domestic & Youth',
   TEAM_SELECTION: 'Lineup Builder',
   PLAYER_DEVELOPMENT: 'Training & Fitness',
   TACTICS: 'Team Tactics',
@@ -125,7 +128,8 @@ const TAB_LABELS: Record<MainNavigationTab, string> = {
 const RELATED_TABS_MAP: Record<MainNavigationTab, MainNavigationTab[]> = {
   DASHBOARD: ['MATCH_CENTRE', 'SQUAD_MANAGEMENT', 'TOURS', 'FIXTURES'],
   MY_TEAM: ['SQUAD_MANAGEMENT', 'TEAM_SELECTION', 'PLAYER_DEVELOPMENT', 'TACTICS'],
-  SQUAD_MANAGEMENT: ['TEAM_SELECTION', 'TOURS', 'PLAYER_DEVELOPMENT', 'PLAYERS'],
+  SQUAD_MANAGEMENT: ['TEAM_SELECTION', 'DOMESTIC_YOUTH', 'TOURS', 'PLAYER_DEVELOPMENT'],
+  DOMESTIC_YOUTH: ['SQUAD_MANAGEMENT', 'PLAYER_DEVELOPMENT', 'PLAYERS', 'MY_TEAM'],
   TEAM_SELECTION: ['SQUAD_MANAGEMENT', 'TACTICS', 'MATCH_CENTRE', 'FIXTURES'],
   PLAYER_DEVELOPMENT: ['SQUAD_MANAGEMENT', 'MY_TEAM', 'PLAYERS', 'FIXTURES'],
   TACTICS: ['TEAM_SELECTION', 'SQUAD_MANAGEMENT', 'MATCH_CENTRE', 'MY_TEAM'],
@@ -985,6 +989,20 @@ export default function App() {
               onOpenTourSelection={(tourId) => {
                 setSelectedTourInitialFormat(undefined);
                 setSelectedTourIdForModal(tourId);
+              }}
+            />
+          )}
+
+          {activeTab === 'DOMESTIC_YOUTH' && career && (
+            <DomesticYouthView
+              career={career}
+              onSelectPlayer={setSelectedPlayer}
+              onNavigateToSquad={() => navigateToTab('SQUAD_MANAGEMENT')}
+              onPromoteToInternational={(player, format) => {
+                const { updatedCareer } = addPlayerToFormatSquad(career, format, player.id);
+                setCareer(updatedCareer);
+                saveCareerToStorage(updatedCareer);
+                navigateToTab('SQUAD_MANAGEMENT');
               }}
             />
           )}
