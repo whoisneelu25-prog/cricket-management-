@@ -780,51 +780,84 @@ export function processAIWorldDevelopment(
 }
 
 const ACADEMY_FIRST_NAMES: Record<string, string[]> = {
-  IND: ['Aarav', 'Vihaan', 'Riyan', 'Dev', 'Prithvi', 'Arjun', 'Tanush', 'Angkrish'],
-  AUS: ['Lachlan', 'Callum', 'Cooper', 'Sam', 'Ollie', 'Campbell', 'Fergus', 'mahli'],
-  ENG: ['Archie', 'Jacob', 'Sonny', 'Rehan', 'Josh', 'James', 'Dan', 'Shoaib'],
-  PAK: ['Ali', 'Haseeb', 'Qasim', 'Arafat', 'Saad', 'Mehran', 'Ubaid', 'Shahzaib'],
-  RSA: ['Kwena', 'Lhuan-dre', 'Dewald', 'Tristan', 'Matthew', 'Gerald', 'Nandre', 'Mihlali'],
-  NZL: ['Rachin', 'Will', 'Ben', 'Adithya', 'Muhammad', 'Zac', 'Simon', 'Bevon'],
-  SL: ['Dunith', 'Pathum', 'Matheesha', 'Vijayakanth', 'Nuwanidu', 'Shevon', 'Malsha', 'Sadeera'],
-  BAN: ['Towhid', 'Tanzim', 'Rishad', 'Mahmudul', 'Shoriful', 'Parvez', 'Jaker', 'Rakibul'],
-  WI: ['Alick', 'Shamar', 'Jewel', 'Jayden', 'Keacy', 'Matthew', 'Gudakesh', 'Teddy'],
-  AFG: ['Allah', 'Noor', 'Sediqullah', 'Ibrahim', 'Nangeyalia', 'Bilal', 'Darwish', 'Wafiullah'],
-  IRE: ['Harry', 'Lorcan', 'Matthew', 'Gavin', 'Joshua', 'Curtis', 'Neil', 'Ross'],
-  ZIM: ['Brian', 'Wessly', 'Blessing', 'Clive', 'Dion', 'Tadiwanashe', 'Newman', 'Trevor'],
+  IND: ['Siddharth', 'Kavin', 'Nikhil', 'Pranav', 'Raghav', 'Tarun', 'Vivek', 'Surya', 'Karthik', 'Harish', 'Deepak', 'Manish', 'Anirudh', 'Gaurav', 'Rohan', 'Tejas', 'Varun', 'Aditya', 'Nitin', 'Saurabh', 'Vikram', 'Ashwin', 'Keshav', 'Yuvraj'],
+  AUS: ['Brayden', 'Declan', 'Hamish', 'Jett', 'Kieran', 'Lachie', 'logan', 'riley', 'Toby', 'Zane', 'Brodie', 'Caleb', 'Darcy', 'Ethan', 'Fletcher', 'Gideon', 'Harrison', 'Isaac', 'Jasper', 'Koby', 'Lincoln', 'Mason', 'Noah', 'Owen'],
+  ENG: ['Alfie', 'Barnaby', 'Callum', 'Declan', 'Elliot', 'Felix', 'George', 'Harvey', 'Isaac', 'Jude', 'Kit', 'Leo', 'Milo', 'Noah', 'Oscar', 'Percy', 'Quentin', 'Rupert', 'Sebastian', 'Theo', 'Victor', 'Wilfred', 'Xander', 'Zachary'],
+  PAK: ['Bilal', 'Danish', 'Farhan', 'Hamza', 'Imran', 'Junaid', 'Kamran', 'Luqman', 'Muneeb', 'Noman', 'Osama', 'Qadir', 'Rehan', 'Sufyan', 'Tariq', 'Umair', 'Waqas', 'Yasir', 'Zain', 'Adeel', 'Basit', 'Faisal', 'Hassan', 'Kashif'],
+  RSA: ['Andile', 'Bongani', 'Pieter', 'Duan', 'Francois', 'Heinrich', 'Jaco', 'Kobus', 'Lukhanyo', 'Morné', 'Nkosi', 'Ruan', 'Schalk', 'Thabo', 'Willem', 'Xolani', 'Zander', 'Christo', 'Dirk', 'Eben', 'Gerrit', 'Hendrik', 'Johan', 'Karel'],
+  NZL: ['Alistair', 'blake', 'Callum', 'Dylan', 'ethyn', 'Fraser', 'Grant', 'Hamish', 'Ian', 'Jonty', 'Kieran', 'Liam', 'Malcolm', 'Nathan', 'Oliver', 'Patrick', 'Quin', 'Reece', 'Scott', 'Taine', 'Vaughan', 'wyatt', 'Zac', 'Brent'],
+  SL: ['Amila', 'Buddhika', 'Chathura', 'Dilshan', 'Eshan', 'Gayan', 'Harsha', 'Indika', 'Janaka', 'Kasun', 'Lahiru', 'Mahela', 'Nalin', 'Oshan', 'Pradeep', 'Ruwan', 'Sampath', 'Tharindu', 'Upul', 'Vikum', 'Yasitha', 'Chamikara', 'Dinesh', 'Kavinda'],
+  BAN: ['Anisul', 'biplob', 'Farhad', 'Habib', 'Imrul', 'Jahurul', 'Kamrul', 'Liton', 'Mashrafe', 'Naeem', 'Obaidul', 'Palash', 'Quazi', 'Rony', 'Sabbir', 'Tamim', 'Uday', 'Wahid', 'Yasin', 'Ziaur', 'Ashraful', 'Delwar', 'Elias', 'Fazle'],
+  WI: ['Andre', 'Brandon', 'Carlos', 'Daren', 'Evin', 'Fabian', 'Gavin', 'Hayden', 'Ian', 'Jermaine', 'Kemar', 'Lendl', 'Marlon', 'Nkrumah', 'Oshane', 'Powell', 'quinton', 'Raymon', 'Sheldon', 'Tino', 'Veerasammy', 'Walton', 'Xavier', 'Yannic'],
+  AFG: ['Aftab', 'Bahir', 'Dawlat', 'Ehsan', 'Farid', 'Gulzar', 'Hamid', 'Ikram', 'Javed', 'Karim', 'Latif', 'Mirwais', 'Najib', 'Omaid', 'Parwiz', 'Qayum', 'Rauf', 'Sami', 'Tariq', 'Umar', 'Waheed', 'Yousuf', 'Zahir', 'Asghar'],
+  IRE: ['Aidan', 'Brendan', 'Ciaran', 'Declan', 'Eoin', 'Fergus', 'Garrett', 'Hugh', 'Jack', 'Kevin', 'Liam', 'Niall', 'Oisin', 'Padraig', 'Ronan', 'Sean', 'Tadhg', 'Ultan', 'cathal', 'Darragh', 'Fionn', 'Kian', 'Malachy', 'Ruairi'],
+  ZIM: ['Ainsley', 'Brad', 'chamunorwa', 'Donald', 'Elton', 'Forster', 'Garikai', 'Hamilton', 'Innocent', 'Justice', 'Kudakwashe', 'Luke', 'Malcolm', 'Nkosana', 'Prince', 'Richmond', 'Shingi', 'Tendai', 'Victor', 'Waddington', 'Xavier', 'Yusuf', 'Zane', 'Tarisai'],
 };
 
 const ACADEMY_LAST_NAMES: Record<string, string[]> = {
-  IND: ['Sharma', 'Verma', 'Nair', 'Kulkarni', 'Gill', 'Jaiswal', 'Reddy', 'Porel'],
-  AUS: ['Konstas', 'Connolly', 'Vidler', 'Bartlett', 'Hardie', 'Sutherland', 'Davies', 'Beardman'],
-  ENG: ['Bethell', 'Bashir', 'Hull', 'Turner', 'Rew', 'Mousley', 'Atkinson', 'Potts'],
-  PAK: ['Minhas', 'Shah', 'Akram', 'Muqeem', 'Niazi', 'Bangalzai', 'Zeeshan', 'Tahir'],
-  RSA: ['Maphaka', 'Pretorius', 'Stubbs', 'Breetzke', 'Burger', 'Coetzee', 'Peter', 'Luus'],
-  NZL: ['O’Rourke', 'Sears', 'Foxcroft', 'Ashok', 'Abbas', 'Foulkes', 'Robinson', 'Hay'],
-  SL: ['Wellalage', 'Wickramasinghe', 'Daniel', 'Croospulle', 'Paranavithana', 'Viyaskanth', 'Madushanka', 'Fernando'],
-  BAN: ['Hridoy', 'Sakib', 'Hossain', 'Joy', 'Emon', 'rana', 'Hasan', 'Islam'],
-  WI: ['Athanaze', 'Joseph', 'Andrew', 'Seales', 'Forde', 'Moti', 'Thorne', 'Wickham'],
-  AFG: ['Ghazanfar', 'Atal', 'Kharote', 'Safi', 'Rasooli', 'Tarakhil', 'Ahmad', 'Zadran'],
-  IRE: ['Tector', 'Humphreys', 'Hoey', 'Little', 'Campher', 'Rock', 'Adair', 'Doheny'],
-  ZIM: ['Bennett', 'Madhevere', 'Muzarabani', 'Myers', 'Marumani', 'Gwandu', 'Ngarava', 'Masakadza'],
+  IND: ['Deshmukh', 'Bhattacharya', 'Chatterjee', 'Deshpande', 'Gokhale', 'Hegde', 'Iyer', 'Joshi', 'Kamble', 'Menon', 'Nambiar', 'Oak', 'Pande', 'Rao', 'Subramanian', 'Trivedi', 'Upadhyay', 'Venkatesh', 'Wagh', 'Zaveri', 'Bansal', 'Chauhan', 'Dixit', 'Tiwari'],
+  AUS: ['Abbott', 'Bannister', 'Carmichael', 'Donnelly', 'elliott', 'Fitzgerald', 'Gallagher', 'Henderson', 'Ingram', 'Johnston', 'Kavanagh', 'Lawson', 'MacLeod', 'Nicholson', 'OConnor', 'Patterson', 'Quigley', 'Reynolds', 'Sinclair', 'Thompson', 'Vance', 'Wallace', 'Young', 'Zimmerman'],
+  ENG: ['Ashworth', 'Beaumont', 'Chadwick', 'Davenport', 'Eastwood', 'Fletcher', 'Greenwood', 'Hargreaves', 'Ingham', 'Jennings', 'Kershaw', 'Lancaster', 'Middleton', 'Nightingale', 'Ogden', 'Pemberton', 'Radcliffe', 'Shepherd', 'Thornton', 'Underwood', 'Wainwright', 'Whitaker', 'Yates', 'Aldridge'],
+  PAK: ['Abbasi', 'Bhatti', 'Chaudhry', 'Durrani', 'Farooqui', 'Gilani', 'Hashmi', 'Iqbal', 'Javed', 'Kazmi', 'Lodhi', 'Malik', 'Naqvi', 'Qureshi', 'Rizvi', 'Siddiqui', 'Tirmizi', 'Usmani', 'Warsi', 'Yousafzai', 'Zaidi', 'Awan', 'Cheema', 'Gondal'],
+  RSA: ['Botha', 'Cronje', 'du Plessis', 'Erasmus', 'Fourie', 'Groenewald', 'Hendriks', 'Jacobs', 'Kruger', 'Lombard', 'Meyer', 'Nel', 'Olivier', 'Pienaar', 'Roos', 'Smit', 'Theron', 'Uys', 'van der Merwe', 'Venter', 'Wessels', 'Khumalo', 'Mokoena', 'Ndlovu'],
+  NZL: ['Aitken', 'Baird', 'Cunningham', 'Donaldson', 'Ferguson', 'Gillespie', 'hendry', 'Irvine', 'Jardine', 'Kennedy', 'Laird', 'MacDonald', 'Nixon', 'Oliver', 'Paterson', 'Reid', 'Stewart', 'Tait', 'Urquhart', 'Walker', 'Watson', 'Wilson', 'Baxter', 'McLeod'],
+  SL: ['Abeysekera', 'Bandara', 'Chandrasekara', 'Dissanayake', 'Ekanayake', 'Fonseka', 'Gunasekara', 'Herath', 'Jayasinghe', 'Karunaratne', 'Liyanage', 'Munasinghe', 'Nanayakkara', 'Perera', 'Rajapaksa', 'Senanayake', 'Tennakoon', 'Udugama', 'Wickramaratne', 'Wijesinghe', 'Amarasinghe', 'Basnayake', 'de Alwis', 'Gunawardena'],
+  BAN: ['Ahamed', 'Bhuiyan', 'Chowdhury', 'Dewan', 'Faruque', 'Gazi', 'Halder', 'Kabir', 'Laskar', 'Mahmud', 'Nabi', 'Osman', 'Patwary', 'Quddus', 'Rahman', 'Sarkar', 'Talukder', 'Uddin', 'Wazed', 'Zaman', 'Akter', 'Biswas', 'Haque', 'Miah'],
+  WI: ['Ambrose', 'Baptiste', 'Cummings', 'Douglas', 'Edwards', 'Francis', 'griffith', 'Hinds', 'Inniss', 'jacobs', 'King', 'Lambert', 'Marshall', 'Nurse', 'Otis', 'Peters', 'Quintyne', 'Richards', 'Simmons', 'Thomas', 'Walcott', 'Yearwood', 'Bramble', 'Pierre'],
+  AFG: ['Ahmadi', 'Barakzai', 'Durrani', 'Ehsani', 'Farahi', 'Ghilzai', 'Hotak', 'Ishaqzai', 'Jabar', 'Kakar', 'Ludin', 'Mangal', 'Noorzai', 'Omar', 'Popalzai', 'Qarizada', 'Rahimi', 'Shinwari', 'Wardak', 'Yousufi', 'Zazai', 'Alokozai', 'Babakarkhel', 'Wardak'],
+  IRE: ['Brennan', 'Byrne', 'Carroll', 'Doyle', 'Farrell', 'Gallagher', 'Hayes', 'Kavanagh', 'Kelly', 'Lynch', 'McCarthy', 'Murphy', 'Nolan', 'OBrien', 'OConnor', 'ONeill', 'OSullivan', 'Quinn', 'Reilly', 'Ryan', 'Sullivan', 'Walsh', 'Whelan', 'Maguire'],
+  ZIM: ['Banda', 'Chigumbura', 'Dube', 'Gumbo', 'Hondo', 'Jongwe', 'Kasuza', 'Mabhena', 'Moyo', 'Mpofu', 'Msipa', 'Mupariwa', 'Mushangwe', 'Mutizwa', 'Ncube', 'Ndlovu', 'Nyathi', 'Phiri', 'Sibanda', 'Tiripano', 'Whittall', 'Zimuto', 'Chibhabha', 'Rainsford'],
 };
+
+function buildUsedNameSets(extraPlayers: Player[] = []): {
+  usedFirstNames: Set<string>;
+  usedLastNames: Set<string>;
+  usedFullNames: Set<string>;
+} {
+  const usedFirstNames = new Set<string>();
+  const usedLastNames = new Set<string>();
+  const usedFullNames = new Set<string>();
+
+  for (const p of [...ALL_PLAYERS, ...extraPlayers]) {
+    const parts = (p.name || '').trim().split(/\s+/);
+    if (parts.length > 0 && parts[0]) usedFirstNames.add(parts[0].toLowerCase());
+    if (parts.length > 1 && parts[parts.length - 1]) {
+      usedLastNames.add(parts[parts.length - 1].toLowerCase());
+    }
+    if (p.name) usedFullNames.add(p.name.trim().toLowerCase());
+  }
+
+  return { usedFirstNames, usedLastNames, usedFullNames };
+}
 
 function pickUniqueAcademyName(
   countryId: string,
   rand: () => number,
-  usedNames: Set<string>
+  used: { usedFirstNames: Set<string>; usedLastNames: Set<string>; usedFullNames: Set<string> }
 ): { firstName: string; lastName: string; fullName: string; shortName: string } {
   const fNames = ACADEMY_FIRST_NAMES[countryId] || ['Alex', 'Sam', 'Jordan'];
   const lNames = ACADEMY_LAST_NAMES[countryId] || ['Smith', 'Patel', 'Khan'];
 
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const rawF = fNames[Math.floor(rand() * fNames.length)];
-    const rawL = lNames[Math.floor(rand() * lNames.length)];
+  const availFirst = fNames.filter((f) => !used.usedFirstNames.has(f.toLowerCase()));
+  const availLast = lNames.filter((l) => !used.usedLastNames.has(l.toLowerCase()));
+
+  const fPool = availFirst.length > 0 ? availFirst : fNames;
+  const lPool = availLast.length > 0 ? availLast : lNames;
+
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const rawF = fPool[Math.floor(rand() * fPool.length)];
+    const rawL = lPool[Math.floor(rand() * lPool.length)];
     const capFirst = rawF.charAt(0).toUpperCase() + rawF.slice(1);
     const capLast = rawL.charAt(0).toUpperCase() + rawL.slice(1);
     const fullName = `${capFirst} ${capLast}`;
-    if (!usedNames.has(fullName.toLowerCase())) {
-      usedNames.add(fullName.toLowerCase());
+    if (
+      !used.usedFullNames.has(fullName.toLowerCase()) &&
+      !used.usedFirstNames.has(capFirst.toLowerCase()) &&
+      !used.usedLastNames.has(capLast.toLowerCase())
+    ) {
+      used.usedFirstNames.add(capFirst.toLowerCase());
+      used.usedLastNames.add(capLast.toLowerCase());
+      used.usedFullNames.add(fullName.toLowerCase());
       return {
         firstName: capFirst,
         lastName: capLast,
@@ -836,14 +869,15 @@ function pickUniqueAcademyName(
 
   // Guaranteed-unique fallback if all base combinations are exhausted
   for (let i = 0; i < 200; i++) {
-    const rawF = fNames[Math.floor(rand() * fNames.length)];
-    const rawL = lNames[Math.floor(rand() * lNames.length)];
+    const rawF = fPool[Math.floor(rand() * fPool.length)];
+    const rawL = lPool[Math.floor(rand() * lPool.length)];
     const capFirst = rawF.charAt(0).toUpperCase() + rawF.slice(1);
     const capLast = rawL.charAt(0).toUpperCase() + rawL.slice(1);
-    const mid = String.fromCharCode(65 + Math.floor(rand() * 26));
-    const fullName = `${capFirst} ${mid}. ${capLast}`;
-    if (!usedNames.has(fullName.toLowerCase())) {
-      usedNames.add(fullName.toLowerCase());
+    const fullName = `${capFirst} ${capLast}`;
+    if (!used.usedFullNames.has(fullName.toLowerCase())) {
+      used.usedFirstNames.add(capFirst.toLowerCase());
+      used.usedLastNames.add(capLast.toLowerCase());
+      used.usedFullNames.add(fullName.toLowerCase());
       return {
         firstName: capFirst,
         lastName: capLast,
@@ -853,13 +887,57 @@ function pickUniqueAcademyName(
     }
   }
 
-  const fallbackName = `${fNames[0]} ${lNames[0]} ${usedNames.size + 1}`;
-  usedNames.add(fallbackName.toLowerCase());
+  const suffix = used.usedFullNames.size + 1;
+  const fallbackName = `${fNames[0]} ${lNames[0]} ${suffix}`;
+  used.usedFullNames.add(fallbackName.toLowerCase());
   return {
     firstName: fNames[0],
     lastName: lNames[0],
     fullName: fallbackName,
     shortName: `${fNames[0].charAt(0)}. ${lNames[0]}`,
+  };
+}
+
+function generateNonUniformRatings(rand: () => number): {
+  baseSkill: number;
+  potential: number;
+  testRating: number;
+  odiRating: number;
+  t20Rating: number;
+} {
+  // Non-uniform archetypes: red-ball specialist, white-ball blaster, or all-format prospect
+  const archetype = rand();
+  const baseSkill = 72 + Math.floor(rand() * 9); // 72-80
+  const potential = 84 + Math.floor(rand() * 10); // 84-93 (non-uniform!)
+  const clamp = (v: number) => Math.max(68, Math.min(84, Math.round(v)));
+
+  if (archetype < 0.33) {
+    // Red-ball / Test specialist
+    return {
+      baseSkill,
+      potential,
+      testRating: clamp(baseSkill + 3 + Math.floor(rand() * 3)),
+      odiRating: clamp(baseSkill - 1 + Math.floor(rand() * 3)),
+      t20Rating: clamp(baseSkill - 4 + Math.floor(rand() * 3)),
+    };
+  }
+  if (archetype < 0.66) {
+    // White-ball / T20 specialist
+    return {
+      baseSkill,
+      potential,
+      testRating: clamp(baseSkill - 4 + Math.floor(rand() * 3)),
+      odiRating: clamp(baseSkill + 1 + Math.floor(rand() * 3)),
+      t20Rating: clamp(baseSkill + 3 + Math.floor(rand() * 3)),
+    };
+  }
+  // Balanced all-format prospect with slight random variance
+  return {
+    baseSkill,
+    potential,
+    testRating: clamp(baseSkill + Math.floor(rand() * 4) - 1),
+    odiRating: clamp(baseSkill + Math.floor(rand() * 4) - 1),
+    t20Rating: clamp(baseSkill + Math.floor(rand() * 4) - 1),
   };
 }
 
@@ -950,10 +1028,7 @@ export function processAnnualPlayerLifecycle(
   // 2. Promote 5 young academy talents for each Core 12 Test nation every new season
   const coreNations = ['IND', 'AUS', 'ENG', 'PAK', 'RSA', 'NZL', 'SL', 'BAN', 'WI', 'AFG', 'IRE', 'ZIM'];
   const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'BATTER', 'BOWLER'];
-  const usedNames = new Set<string>([
-    ...ALL_PLAYERS.map((p) => p.name.toLowerCase()),
-    ...(career.emergingPlayers || []).map((p) => p.name.toLowerCase()),
-  ]);
+  const used = buildUsedNameSets(career.emergingPlayers || []);
 
   coreNations.forEach((cId, idx) => {
     const team = INTERNATIONAL_TEAMS.find((t) => t.id === cId);
@@ -962,10 +1037,9 @@ export function processAnnualPlayerLifecycle(
     slotRoles.forEach((baseRole, slot) => {
       const role =
         slot === 0 && rand() > 0.65 ? 'WICKETKEEPER_BATTER' : baseRole;
-      const { fullName, shortName } = pickUniqueAcademyName(cId, rand, usedNames);
+      const { fullName, shortName } = pickUniqueAcademyName(cId, rand, used);
       const age = 18 + Math.floor(rand() * 3); // 18-20
-      const potential = 90;
-      const baseSkill = 75 + Math.floor(rand() * 6); // 75-80 starting ability
+      const { baseSkill, potential, testRating, odiRating, t20Rating } = generateNonUniformRatings(rand);
       const isSpinner =
         cId === 'IND' || cId === 'SL' || cId === 'AFG' || cId === 'BAN'
           ? rand() > 0.45
@@ -993,9 +1067,9 @@ export function processAnnualPlayerLifecycle(
       currentForm: 80,
       potential,
       developmentFeedback: 'Improving',
-      testRating: baseSkill,
-      odiRating: baseSkill + 1,
-      t20Rating: baseSkill + 2,
+      testRating,
+      odiRating,
+      t20Rating,
       attributes: {
         technique: role === 'BOWLER' ? 52 : baseSkill + 2,
         timing: role === 'BOWLER' ? 54 : baseSkill + 3,
@@ -1076,7 +1150,7 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
   const roles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'WICKETKEEPER_BATTER'];
   const emerging: Player[] = [];
 
-  const usedInitialNames = new Set<string>(ALL_PLAYERS.map((p) => p.name.toLowerCase()));
+  const usedInitial = buildUsedNameSets();
 
   coreNations.forEach((cId, idx) => {
     const team = INTERNATIONAL_TEAMS.find((t) => t.id === cId);
@@ -1095,11 +1169,10 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
     ];
 
     slotRoles.forEach((role, slot) => {
-      const { fullName, shortName } = pickUniqueAcademyName(cId, rand, usedInitialNames);
+      const { fullName, shortName } = pickUniqueAcademyName(cId, rand, usedInitial);
 
       const age = 18 + Math.floor(rand() * 3); // 18-20
-      const potential = 90;
-      const baseSkill = 75 + Math.floor(rand() * 6); // 75-80 starting ability
+      const { baseSkill, potential, testRating, odiRating, t20Rating } = generateNonUniformRatings(rand);
       const isSpinner =
         cId === 'IND' || cId === 'SL' || cId === 'AFG' || cId === 'BAN'
           ? rand() > 0.45
@@ -1126,9 +1199,9 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
       currentForm: 80,
       potential,
       developmentFeedback: 'Improving',
-      testRating: baseSkill,
-      odiRating: baseSkill + 1,
-      t20Rating: baseSkill + 2,
+      testRating,
+      odiRating,
+      t20Rating,
       attributes: {
         technique: role === 'BOWLER' ? 52 : baseSkill + 2,
         timing: role === 'BOWLER' ? 54 : baseSkill + 3,
