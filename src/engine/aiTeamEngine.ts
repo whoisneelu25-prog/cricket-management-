@@ -833,19 +833,32 @@ function pickUniqueAcademyName(
     }
   }
 
-  // Fallback with distinct middle initial if all 64 combinations are exhausted
-  const rawF = fNames[Math.floor(rand() * fNames.length)];
-  const rawL = lNames[Math.floor(rand() * lNames.length)];
-  const capFirst = rawF.charAt(0).toUpperCase() + rawF.slice(1);
-  const capLast = rawL.charAt(0).toUpperCase() + rawL.slice(1);
-  const mid = String.fromCharCode(65 + Math.floor(rand() * 26));
-  const fullName = `${capFirst} ${mid}. ${capLast}`;
-  usedNames.add(fullName.toLowerCase());
+  // Guaranteed-unique fallback if all base combinations are exhausted
+  for (let i = 0; i < 200; i++) {
+    const rawF = fNames[Math.floor(rand() * fNames.length)];
+    const rawL = lNames[Math.floor(rand() * lNames.length)];
+    const capFirst = rawF.charAt(0).toUpperCase() + rawF.slice(1);
+    const capLast = rawL.charAt(0).toUpperCase() + rawL.slice(1);
+    const mid = String.fromCharCode(65 + Math.floor(rand() * 26));
+    const fullName = `${capFirst} ${mid}. ${capLast}`;
+    if (!usedNames.has(fullName.toLowerCase())) {
+      usedNames.add(fullName.toLowerCase());
+      return {
+        firstName: capFirst,
+        lastName: capLast,
+        fullName,
+        shortName: `${capFirst.charAt(0)}. ${capLast}`,
+      };
+    }
+  }
+
+  const fallbackName = `${fNames[0]} ${lNames[0]} ${usedNames.size + 1}`;
+  usedNames.add(fallbackName.toLowerCase());
   return {
-    firstName: capFirst,
-    lastName: capLast,
-    fullName,
-    shortName: `${capFirst.charAt(0)}. ${capLast}`,
+    firstName: fNames[0],
+    lastName: lNames[0],
+    fullName: fallbackName,
+    shortName: `${fNames[0].charAt(0)}. ${lNames[0]}`,
   };
 }
 
