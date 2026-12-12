@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { CareerSave, Player, Tour, MatchFormat } from '../../types/cricket';
 import {
-  getPlayersByCountry,
+  getEffectivePlayersByCountry,
   getEffectivePlayer,
   getDefaultFormatSquadConfig,
 } from '../../data/squads';
@@ -59,8 +59,10 @@ export const TourSelectionModal: React.FC<TourSelectionModalProps> = ({
   );
 
   // Build the official format-specific selection pool for each format played on the tour
+  // Include all generated/emerging new-gen players for this country so they can be picked for tours
   const formatPoolsByFormat = useMemo(() => {
-    const fallbackPool = getPlayersByCountry(countryId, true);
+    const effectiveCountryPool = getEffectivePlayersByCountry(countryId, career, true);
+    const emergingForCountry = effectiveCountryPool.filter((p) => p.id.startsWith('PLY_ACAD_'));
     const map: Record<MatchFormat, Player[]> = {
       TEST: [],
       ODI: [],
@@ -69,8 +71,16 @@ export const TourSelectionModal: React.FC<TourSelectionModalProps> = ({
 
     (['TEST', 'ODI', 'T20I'] as MatchFormat[]).forEach((fmt) => {
       const officialPool = getFormatSelectionPoolPlayers(countryId, fmt);
-      const baseList = officialPool && officialPool.length >= 11 ? officialPool : fallbackPool;
-      map[fmt] = baseList.map((p) => (career ? getEffectivePlayer(p.id, career) || p : p));
+      const baseList = officialPool && officialPool.length >= 11 ? officialPool : effectiveCountryPool;
+      const merged = [...baseList.map((p) => (career ? getEffectivePlayer(p.id, career) || p : p))];
+      const seen = new Set(merged.map((p) => p.id));
+      for (const ep of emergingForCountry) {
+        if (!seen.has(ep.id)) {
+          merged.push(ep);
+          seen.add(ep.id);
+        }
+      }
+      map[fmt] = merged;
     });
 
     return map;
