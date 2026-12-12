@@ -905,9 +905,9 @@ export function processAnnualPlayerLifecycle(
     };
   });
 
-  // 2. Promote 3 young academy talents for each Core 12 Test nation every new season
+  // 2. Promote 5 young academy talents for each Core 12 Test nation every new season
   const coreNations = ['IND', 'AUS', 'ENG', 'PAK', 'RSA', 'NZL', 'SL', 'BAN', 'WI', 'AFG', 'IRE', 'ZIM'];
-  const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER'];
+  const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'BATTER', 'BOWLER'];
   const usedNames = new Set<string>([
     ...ALL_PLAYERS.map((p) => p.name.toLowerCase()),
     ...(career.emergingPlayers || []).map((p) => p.name.toLowerCase()),
@@ -1040,8 +1040,17 @@ export function generateInitialEmergingPlayers(seed: number = 202611): Player[] 
     const team = INTERNATIONAL_TEAMS.find((t) => t.id === cId);
     if (!team) return;
 
-    // Start with 4 initial new-gen players per nation; more arrive each new year
-    const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'WICKETKEEPER_BATTER'];
+    // Start with 8 initial new-gen players per nation; 5 more arrive each new year
+    const slotRoles: PlayerRole[] = [
+      'BATTER',
+      'BOWLER',
+      'ALL_ROUNDER',
+      'WICKETKEEPER_BATTER',
+      'BATTER',
+      'BOWLER',
+      'ALL_ROUNDER',
+      'BOWLER',
+    ];
 
     slotRoles.forEach((role, slot) => {
       const { fullName, shortName } = pickUniqueAcademyName(cId, rand, usedInitialNames);

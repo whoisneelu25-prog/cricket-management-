@@ -40,19 +40,52 @@ export const DomesticYouthView: React.FC<DomesticYouthViewProps> = ({
     return { prospects: filtered, inSquadIds: squadSet };
   }, [career, selectedFormat, roleFilter]);
 
-  const getDomesticMetrics = (p: Player) => {
-    // Deterministic realistic domestic cricket stats derived from player attributes & age
+  const getDomesticMetrics = (p: Player, fmt: MatchFormat) => {
+    // Deterministic realistic domestic cricket stats tailored per format (First-Class / List-A / Domestic T20)
     const seed = p.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    const matches = 12 + (p.age - 18) * 9 + (seed % 14);
     const isBowler = p.role === 'BOWLER';
     const isAR = p.role === 'ALL_ROUNDER';
+    const tech = p.attributes?.technique ?? 75;
+    const cons = p.attributes?.consistency ?? 75;
+    const pwr = p.attributes?.powerHitting ?? 75;
+    const ctrl = p.attributes?.control ?? 75;
+
+    if (fmt === 'TEST') {
+      // First-Class (4-day) stats
+      const matches = 14 + (p.age - 18) * 8 + (seed % 10);
+      const runs = isBowler
+        ? Math.round(matches * (11 + (seed % 8)))
+        : Math.round(matches * (54 + (tech - 65) * 1.4));
+      const avg = isBowler ? (15.4 + (seed % 7)).toFixed(1) : (41.2 + (cons - 65) * 0.7).toFixed(1);
+      const sr = isBowler ? (44 + (seed % 10)).toFixed(1) : (52 + (pwr - 65) * 0.4).toFixed(1);
+      const wickets = isBowler || isAR ? Math.round(matches * (isBowler ? 3.2 : 1.4)) : 0;
+      const econ = isBowler || isAR ? (2.85 + (100 - ctrl) * 0.03).toFixed(2) : '-';
+      return { matches, runs, avg, sr, wickets, econ, label: 'First-Class' };
+    }
+
+    if (fmt === 'ODI') {
+      // List-A (50-over) stats
+      const matches = 16 + (p.age - 18) * 9 + (seed % 12);
+      const runs = isBowler
+        ? Math.round(matches * (7 + (seed % 6)))
+        : Math.round(matches * (34 + (tech - 65) * 0.95));
+      const avg = isBowler ? (12.8 + (seed % 6)).toFixed(1) : (37.8 + (cons - 65) * 0.6).toFixed(1);
+      const sr = isBowler ? (74 + (seed % 12)).toFixed(1) : (88 + (pwr - 65) * 0.65).toFixed(1);
+      const wickets = isBowler || isAR ? Math.round(matches * (isBowler ? 1.65 : 0.85)) : 0;
+      const econ = isBowler || isAR ? (4.65 + (100 - ctrl) * 0.04).toFixed(2) : '-';
+      return { matches, runs, avg, sr, wickets, econ, label: 'List-A' };
+    }
+
+    // Domestic T20 stats
+    const matches = 20 + (p.age - 18) * 11 + (seed % 15);
     const runs = isBowler
-      ? Math.round(matches * (6 + (seed % 8)))
-      : Math.round(matches * (32 + ((p.attributes?.technique ?? 75) - 65) * 0.9));
-    const avg = isBowler ? (14.2 + (seed % 8)).toFixed(1) : (36.5 + ((p.attributes?.consistency ?? 75) - 65) * 0.6).toFixed(1);
-    const wickets = isBowler || isAR ? Math.round(matches * (isBowler ? 1.85 : 0.95)) : 0;
-    const econ = isBowler || isAR ? (4.4 + ((100 - (p.attributes?.control ?? 75)) * 0.05)).toFixed(2) : '-';
-    return { matches, runs, avg, wickets, econ };
+      ? Math.round(matches * (4 + (seed % 5)))
+      : Math.round(matches * (24 + (pwr - 65) * 0.7));
+    const avg = isBowler ? (9.5 + (seed % 5)).toFixed(1) : (27.4 + (cons - 65) * 0.45).toFixed(1);
+    const sr = isBowler ? (112 + (seed % 18)).toFixed(1) : (136 + (pwr - 65) * 1.1).toFixed(1);
+    const wickets = isBowler || isAR ? Math.round(matches * (isBowler ? 1.25 : 0.65)) : 0;
+    const econ = isBowler || isAR ? (7.15 + (100 - ctrl) * 0.06).toFixed(2) : '-';
+    return { matches, runs, avg, sr, wickets, econ, label: 'Domestic T20' };
   };
 
   return (
@@ -124,7 +157,7 @@ export const DomesticYouthView: React.FC<DomesticYouthViewProps> = ({
       {/* Prospects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {prospects.map((p) => {
-          const dom = getDomesticMetrics(p);
+          const dom = getDomesticMetrics(p, selectedFormat);
           const rating =
             selectedFormat === 'TEST'
               ? p.testRating
@@ -163,8 +196,8 @@ export const DomesticYouthView: React.FC<DomesticYouthViewProps> = ({
                   </div>
                 </div>
 
-                {/* Domestic Stats */}
-                <div className="bg-[#10151c] border border-[#1e2733] rounded-lg p-2.5 grid grid-cols-4 gap-2 text-center mb-3">
+                {/* Format-Specific Domestic Stats */}
+                <div className="bg-[#10151c] border border-[#1e2733] rounded-lg p-2.5 grid grid-cols-5 gap-1.5 text-center mb-3">
                   <div>
                     <div className="text-[9px] text-[#8b97a3] uppercase">Mat</div>
                     <div className="text-xs font-mono font-bold text-[#e8edf2]">{dom.matches}</div>
@@ -176,6 +209,10 @@ export const DomesticYouthView: React.FC<DomesticYouthViewProps> = ({
                   <div>
                     <div className="text-[9px] text-[#8b97a3] uppercase">Avg</div>
                     <div className="text-xs font-mono font-bold text-[#8fb2d9]">{dom.avg}</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-[#8b97a3] uppercase">SR</div>
+                    <div className="text-xs font-mono font-bold text-[#e2b64a]">{dom.sr}</div>
                   </div>
                   <div>
                     <div className="text-[9px] text-[#8b97a3] uppercase">Wkts</div>
