@@ -4,6 +4,14 @@ import { Match, InningsState } from '../../types/cricket';
 import { INTERNATIONAL_TEAMS } from '../../data/teams';
 import { getPlayerById } from '../../engine/matchEngine';
 
+const resolveDisplayName = (playerId: string, storedName?: string): string => {
+  if (storedName && storedName !== 'Cricketer' && storedName !== 'Bowler') {
+    return storedName;
+  }
+  const p = getPlayerById(playerId);
+  return p && p.name !== 'Cricketer' ? p.name : storedName || 'Player';
+};
+
 interface ScorecardModalProps {
   match: Match;
   onClose: () => void;
@@ -209,7 +217,7 @@ export const ScorecardModal: React.FC<ScorecardModalProps> = ({
                       {currentInnings.batters.map((b) => (
                         <tr key={b.playerId} className="hover:bg-[#182234]/40">
                           <td className="p-2.5 font-sans font-bold text-white">
-                            {b.playerName}
+                            {resolveDisplayName(b.playerId, b.playerName)}
                             {b.isCurrentStriker && <span className="text-emerald-400 ml-1">*</span>}
                           </td>
                           <td className="p-2.5 font-sans text-slate-400 text-[11px]">
@@ -278,7 +286,7 @@ export const ScorecardModal: React.FC<ScorecardModalProps> = ({
                     <tbody className="divide-y divide-[#243247] font-mono">
                       {currentInnings.bowlers.map((bw) => (
                         <tr key={bw.playerId} className="hover:bg-[#182234]/40">
-                          <td className="p-2.5 font-sans font-bold text-white">{bw.playerName}</td>
+                          <td className="p-2.5 font-sans font-bold text-white">{resolveDisplayName(bw.playerId, bw.playerName)}</td>
                           <td className="p-2.5 text-right">{bw.overs}.{bw.ballsThisOver}</td>
                           <td className="p-2.5 text-right text-slate-400">{bw.maidens}</td>
                           <td className="p-2.5 text-right text-slate-300">{bw.runs}</td>
@@ -360,7 +368,7 @@ export const ScorecardModal: React.FC<ScorecardModalProps> = ({
                       Player of the Match
                     </span>
                     <h4 className="text-sm font-bold text-white">
-                      {match.playerOfTheMatch.playerName}
+                      {resolveDisplayName(match.playerOfTheMatch.playerId, match.playerOfTheMatch.playerName)}
                     </h4>
                     <p className="text-xs text-slate-300 mt-0.5">
                       {match.playerOfTheMatch.reason}
