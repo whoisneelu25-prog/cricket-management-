@@ -201,7 +201,8 @@ function scorePlayerForAISelection(
   const fitness = p.fitness ?? p.attributes.fitness ?? 82;
   const fatigue = p.workloadFatigue ?? 15;
 
-  score += (form - 75) * 0.28;
+  // Strong form-weighted selection so CPU drops out-of-form players and picks hot-form players
+  score += (form - 75) * 0.42;
   score += (fitness - 80) * 0.14;
 
   // Workload rotation: rest tired players in bilateral matches, lighter penalty in WC knockouts
