@@ -12,6 +12,28 @@ const resolveDisplayName = (playerId: string, storedName?: string): string => {
   return p && p.name !== 'Cricketer' ? p.name : storedName || 'Player';
 };
 
+const resolveDismissalText = (dismissal?: {
+  description?: string;
+  bowlerId?: string;
+  bowlerName?: string;
+  fielderId?: string;
+  fielderName?: string;
+}): string => {
+  if (!dismissal || !dismissal.description) return 'not out';
+  let desc = dismissal.description;
+  if (desc.includes('Cricketer') || desc.includes('Bowler')) {
+    if (dismissal.fielderId) {
+      const fName = resolveDisplayName(dismissal.fielderId, dismissal.fielderName);
+      desc = desc.replace(/c (?:†)?(?:Cricketer|Bowler)/, `c ${fName}`);
+    }
+    if (dismissal.bowlerId) {
+      const bName = resolveDisplayName(dismissal.bowlerId, dismissal.bowlerName);
+      desc = desc.replace(/b (?:Cricketer|Bowler)/, `b ${bName}`);
+    }
+  }
+  return desc;
+};
+
 interface ScorecardModalProps {
   match: Match;
   onClose: () => void;
@@ -221,7 +243,7 @@ export const ScorecardModal: React.FC<ScorecardModalProps> = ({
                             {b.isCurrentStriker && <span className="text-emerald-400 ml-1">*</span>}
                           </td>
                           <td className="p-2.5 font-sans text-slate-400 text-[11px]">
-                            {b.dismissal ? b.dismissal.description : 'not out'}
+                            {resolveDismissalText(b.dismissal)}
                           </td>
                           <td className="p-2.5 text-right font-bold text-white">{b.runs}</td>
                           <td className="p-2.5 text-right text-slate-400">{b.balls}</td>
