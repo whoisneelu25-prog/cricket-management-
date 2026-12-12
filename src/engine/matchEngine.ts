@@ -111,6 +111,10 @@ export {
 export type { DeclarationStrategicSummary };
 
 let activeSimulationCareer: CareerSave | undefined = undefined;
+
+export function setActiveCareerForMatchLookup(career: CareerSave | null | undefined): void {
+  activeSimulationCareer = career || undefined;
+}
 let interactiveUserPlayMode = true;
 
 export function withCareerSimulationContext<T>(career: CareerSave | undefined, fn: () => T): T {

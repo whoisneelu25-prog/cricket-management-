@@ -92,6 +92,7 @@ import {
   updatePhaseScoringTargets,
   updateActiveFieldLayout,
   updateTeamBattingGamePlan,
+  setActiveCareerForMatchLookup,
 } from './engine/matchEngine';
 import {
   DEFAULT_TEST_OVERS_PER_DAY,
@@ -150,6 +151,10 @@ const VALID_TABS = new Set<MainNavigationTab>(Object.keys(TAB_LABELS) as MainNav
 
 export default function App() {
   const [career, setCareer] = useState<CareerSave | null>(() => loadSavedCareerFromStorage());
+
+  useEffect(() => {
+    setActiveCareerForMatchLookup(career);
+  }, [career]);
   const [viewState, setViewState] = useState<'MAIN_MENU' | 'NEW_CAREER' | 'IN_GAME'>(() => {
     const savedCareer = loadSavedCareerFromStorage();
     const storedView = localStorage.getItem(UI_VIEW_STATE_STORAGE_KEY);
