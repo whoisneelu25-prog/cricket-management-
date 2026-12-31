@@ -1105,8 +1105,8 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
   // Natural managerial composure & balance (no fixed Test 2nd-innings collapse template)
   if (ctx.isUserBatting) {
     if (format === 'TEST') {
-      finalWicketProb *= 0.96;   // balanced, slightly user-friendly Test batting
-      aggressionRunFactor *= 1.03;
+      finalWicketProb *= 0.94;   // fair & equal Test batting
+      aggressionRunFactor *= 1.04;
     } else {
       // White-ball (T20I & ODI): just a bit harder, not super hard
       finalWicketProb *= 1.02;
@@ -1114,9 +1114,9 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {
-      // Dynamic Test bowling: depends on pitch/day/conditions rather than forcing every 2nd innings to collapse
-      finalWicketProb *= 1.04;
-      aggressionRunFactor *= 0.96;
+      // Balanced Test bowling (prevents opponent piling up 520 while user trails at 230-350)
+      finalWicketProb *= 1.07;
+      aggressionRunFactor *= 0.94;
     } else {
       // White-ball (ODI/T20I): slightly tougher opponent fightback, balanced contest
       const isSecondInnChase = Boolean(ctx.isSecondInnings || (ctx.targetRuns && ctx.targetRuns > 0));

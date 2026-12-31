@@ -260,14 +260,11 @@ export function advanceTestOverTimeAndConditions(
     if (nextBallAge >= newBallThreshold) {
       activeInn.newBallAvailable = true;
 
-      // If AI is bowling, decide intelligently whether to take the new ball now!
-      const isUserBowling = match.isUserMatch && activeInn.bowlingTeamId === match.userTeamId;
-      if (!isUserBowling) {
-        if (shouldAITakeNewBall(match, activeInn, getPlayer)) {
-          activeInn.ballAgeOvers = 0;
-          activeInn.newBallAvailable = false;
-          activeInn.newBallsTaken = (activeInn.newBallsTaken || 0) + 1;
-        }
+      // Automatically evaluate & take the new ball during sim for both AI and user bowling
+      if (shouldAITakeNewBall(match, activeInn, getPlayer)) {
+        activeInn.ballAgeOvers = 0;
+        activeInn.newBallAvailable = false;
+        activeInn.newBallsTaken = (activeInn.newBallsTaken || 0) + 1;
       }
     }
   }
