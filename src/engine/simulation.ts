@@ -1096,9 +1096,9 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
       finalWicketProb *= 0.94;   // user-friendly Test batting
       aggressionRunFactor *= 1.07;
     } else {
-      // White-ball (T20I & ODI): harder & not a cakewalk for the user
-      finalWicketProb *= 1.06;
-      aggressionRunFactor *= 0.95;
+      // White-ball (T20I & ODI): just a bit harder, not super hard
+      finalWicketProb *= 1.02;
+      aggressionRunFactor *= 0.98;
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {
@@ -1111,14 +1111,14 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
         aggressionRunFactor *= 0.94;
       }
     } else {
-      // White-ball (ODI/T20I): Opponents fight back harder when user bowls
+      // White-ball (ODI/T20I): slightly tougher opponent fightback, balanced contest
       const isSecondInnChase = Boolean(ctx.isSecondInnings || (ctx.targetRuns && ctx.targetRuns > 0));
       if (isSecondInnChase) {
-        finalWicketProb *= 1.06;   // was 1.14 — realistic chase fightback
-        aggressionRunFactor *= 0.94;
+        finalWicketProb *= 1.10;
+        aggressionRunFactor *= 0.91;
       } else {
-        finalWicketProb *= 1.02;   // was 1.08 — competitive 1st innings
-        aggressionRunFactor *= 0.97;
+        finalWicketProb *= 1.05;
+        aggressionRunFactor *= 0.95;
       }
     }
   }
