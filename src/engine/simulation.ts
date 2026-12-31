@@ -971,48 +971,60 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
   const isLowerOrder = wicketsLost >= 6 || isTailender;
   const ballsFaced = ctx.strikerBallsFaced || 0;
 
-  // Realistic Settled Batter Mechanic (Cricket Management 2026 Engine):
-  // When a batter gets their eye in, early vulnerability reduces; no early-ball wicket spike on user batters
+  // Realistic Settled Batter Mechanic:
+  // Set batters get calmer, but are never invincible so partnerships break naturally
   let settledDiscount = 1.0;
   if (ballsFaced >= 50) {
-    settledDiscount = 0.76; // Set batter, well adjusted to conditions
+    settledDiscount = 0.78;
   } else if (ballsFaced >= 20) {
-    settledDiscount = 0.85; // Getting settled
+    settledDiscount = 0.86;
   } else if (ballsFaced < 8) {
-    settledDiscount = ctx.isUserBatting ? 0.82 : 1.04;
+    settledDiscount = ctx.isUserBatting ? 0.86 : 1.04;
   }
 
-  // Base wicket probability per delivery
-  // Calibrated for realistic international cricket — AI top-order base brought closer to user
-  // TEST: avg 85-115 overs; ODI: avg 240-320 total; T20I: avg 155-185 total
-  let baseWicketProb = 0.016;
+  // Base wicket probability per delivery (recalibrated for realistic international distributions):
+  // TEST: organic 75-115 overs, 230-390 typical totals (realistic Test run rate, no 500+ template)
+  // ODI: organic 230-325 range with 6-10 wickets falling
+  // T20I: organic 140-195 range with 5-9 wickets falling
+  let baseWicketProb = 0.018;
   if (format === 'TEST') {
-    // Equalised & user-friendly Test match pacing
-    baseWicketProb = isTailender ? (ctx.isUserBatting ? 0.0215 : 0.0235) : (ctx.isUserBatting ? 0.0160 : 0.0160);
+    baseWicketProb = isTailender ? 0.0245 : 0.0155;
   } else if (format === 'ODI') {
-    // Reduced AI top-order base so they can build proper innings (was 0.0195 → 0.0172)
-    // Tailenders also slightly lower (was 0.0295 → 0.0255)
-    baseWicketProb = isTailender ? (ctx.isUserBatting ? 0.0205 : 0.0255) : (ctx.isUserBatting ? 0.0160 : 0.0172);
+    baseWicketProb = isTailender
+      ? (ctx.isUserBatting ? 0.0275 : 0.0295)
+      : (ctx.isUserBatting ? 0.0175 : 0.0185);
   } else if (format === 'T20I') {
-    // Keep original T20I base (seed-sensitive test) — realism handled via boundary/bowl multipliers
-    baseWicketProb = isTailender ? (ctx.isUserBatting ? 0.0240 : 0.0310) : (ctx.isUserBatting ? 0.0195 : 0.0225);
+    baseWicketProb = isTailender
+      ? (ctx.isUserBatting ? 0.0360 : 0.0385)
+      : (ctx.isUserBatting ? 0.0245 : 0.0265);
   }
 
-  // Skill disparity: +bowlerSkill -batterMatchupSkill
-  // Ensure middle-order and lower-order batters have strong matchup floors so they regularly build 50+ scores
-  // Slightly reduced floors for user to make game a touch harder (thrilling, not impossible)
+  // Use true player skill with soft floors (prevents tailenders batting like top-order stars)
   const effectiveBatterMatchupSkill =
     ctx.isUserBatting || format === 'TEST'
       ? isLowerOrder
-        ? Math.max(batterMatchupSkill, ctx.isUserBatting ? 80 : 80)
+        ? Math.max(batterMatchupSkill, 68)
         : isMiddleOrder
-        ? Math.max(batterMatchupSkill, ctx.isUserBatting ? 84 : 84)
+        ? Math.max(batterMatchupSkill, 78)
         : batterMatchupSkill
       : batterMatchupSkill;
 
   const defenseProtection = (striker.attributes.defense * 0.40 + striker.attributes.temperament * 0.35 + striker.attributes.shotSelection * 0.25) / 100;
   const skillDelta = (bowlerSkill + pitchBowlerBoost * 25 - effectiveBatterMatchupSkill) / 220;
   let finalWicketProb = baseWicketProb * (1 + skillDelta + bowlerFormMod - batterFormMod) * aggressionWicketRisk * settledDiscount;
+
+  // Dynamic match-character variance (eliminates fixed templates where every game follows 500 -> 250 -> 330)
+  // Flat Batter Paradise decks reward patience (80-110+ overs in Tests); seaming/spinning/sporting decks vary organically
+  const matchCharHash = Math.abs(
+    ((seedHint || 0) * 1103515245 + (pitch.name || '').length * 2654435761) | 0
+  );
+  const dynamicPitchWicketMod =
+    pitch.type === 'BATTER_PARADISE'
+      ? 0.84 + ((matchCharHash % 14) / 100) // 0.84x to 0.97x on true batting roads
+      : 0.90 + ((matchCharHash % 23) / 100); // 0.90x to 1.12x natural venue/match variance
+  const dynamicPitchRunMod = 1.06 - ((matchCharHash % 19) / 100);    // 0.88x (tough scoring) to 1.06x (high-scoring)
+  finalWicketProb *= dynamicPitchWicketMod;
+  aggressionRunFactor *= dynamicPitchRunMod;
 
   // Middle Order (#4-#7) & Lower Order (#8-#11) Partnership & Scoring Boost
   // RANDOMIZED: Not every partnership is guaranteed — simulates thriller collapses + stabilising stands
@@ -1090,11 +1102,11 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
   if (effectiveFieldPreset === 'DEFENSIVE_BOUNDARY') finalWicketProb *= 0.82;
   if (effectiveFieldPreset === 'DEATH_PROTECT' && format !== 'TEST') finalWicketProb *= 0.94;
 
-  // Natural managerial composure & balance — slightly reduced user advantage for more thrilling games
+  // Natural managerial composure & balance (no fixed Test 2nd-innings collapse template)
   if (ctx.isUserBatting) {
     if (format === 'TEST') {
-      finalWicketProb *= 0.94;   // user-friendly Test batting
-      aggressionRunFactor *= 1.07;
+      finalWicketProb *= 0.96;   // balanced, slightly user-friendly Test batting
+      aggressionRunFactor *= 1.03;
     } else {
       // White-ball (T20I & ODI): just a bit harder, not super hard
       finalWicketProb *= 1.02;
@@ -1102,14 +1114,9 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {
-      if (ctx.isSecondInnings) {
-        // Opponent's 2nd batting innings in Test: worn pitch & declaration/setting-target pressure
-        finalWicketProb *= 1.15;
-        aggressionRunFactor *= 0.90;
-      } else {
-        finalWicketProb *= 1.08;   // fair & equal Test bowling
-        aggressionRunFactor *= 0.94;
-      }
+      // Dynamic Test bowling: depends on pitch/day/conditions rather than forcing every 2nd innings to collapse
+      finalWicketProb *= 1.04;
+      aggressionRunFactor *= 0.96;
     } else {
       // White-ball (ODI/T20I): slightly tougher opponent fightback, balanced contest
       const isSecondInnChase = Boolean(ctx.isSecondInnings || (ctx.targetRuns && ctx.targetRuns > 0));
@@ -1289,9 +1296,9 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
   const powerFactor =
     ctx.isUserBatting || format === 'TEST'
       ? isLowerOrder
-        ? Math.max(rawPowerFactor, 0.78)
+        ? Math.max(rawPowerFactor, 0.55)
         : isMiddleOrder
-        ? Math.max(rawPowerFactor, 0.82)
+        ? Math.max(rawPowerFactor, 0.68)
         : rawPowerFactor
       : rawPowerFactor;
   const boundaryMultiplier = powerFactor * aggressionRunFactor * formatPaceBonus * powerplayBoundaryBonus;
@@ -1319,11 +1326,11 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
           ctx.testConditions.pitchWear < 40
         ? 1.10
         : 1.02) * matchTempoVariance;
-    probSix = (isSmash ? 0.028 : isAttacking ? 0.016 : 0.009) * boundaryMultiplier * testSurfaceTimingMod;
+    probSix = (isSmash ? 0.020 : isAttacking ? 0.011 : 0.006) * boundaryMultiplier * testSurfaceTimingMod;
     probFour =
-      (isSmash ? 0.105 : isAttacking ? 0.086 : 0.072) *
+      (isSmash ? 0.084 : isAttacking ? 0.068 : 0.056) *
       boundaryMultiplier *
-      (ballsFaced >= 15 ? 1.12 : 0.98) *
+      (ballsFaced >= 15 ? 1.08 : 0.95) *
       testSurfaceTimingMod;
     probThree = 0.009;
     probTwo = 0.052 * (striker.attributes.fitness / 85);
@@ -1344,13 +1351,13 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
     const userBowlingBoundaryNerf = isUserBowling2ndInn ? 0.90 : ctx.isUserBowling ? 0.95 : 1.0;
 
     probSix =
-      (isSmash ? 0.038 : isAttacking ? 0.028 : 0.020) *
+      (isSmash ? 0.032 : isAttacking ? 0.022 : 0.015) *
       boundaryMultiplier *
       sixGroundMod *
       userBowlingBoundaryNerf *
       (isWhiteBallDeath ? 1.15 : 1.0);
     probFour =
-      (isSmash ? 0.108 : isAttacking ? 0.092 : 0.080) *
+      (isSmash ? 0.095 : isAttacking ? 0.080 : 0.068) *
       boundaryMultiplier *
       fourGroundMod *
       userBowlingBoundaryNerf *

@@ -8654,7 +8654,7 @@
     "dob": "2003-08-22",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "LEFT_HAND",
     "bowlingStyle": "SLOW_LEFT_ARM",
     "formatEligibility": {
@@ -30763,7 +30763,7 @@
     "dob": "1999-11-18",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "LEFT_HAND",
     "bowlingStyle": "SLOW_LEFT_ARM",
     "formatEligibility": {
@@ -44974,7 +44974,7 @@
     "dob": "1986-02-04",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "RIGHT_HAND",
     "bowlingStyle": "OFF_BREAK",
     "formatEligibility": {
@@ -46820,7 +46820,7 @@
     "dob": "1994-02-26",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "RIGHT_HAND",
     "bowlingStyle": "RIGHT_ARM_FAST_MEDIUM",
     "formatEligibility": {
@@ -60123,7 +60123,7 @@
     "dob": "1997-04-28",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "RIGHT_HAND",
     "bowlingStyle": "LEG_BREAK",
     "formatEligibility": {
@@ -60431,7 +60431,7 @@
     "dob": "1992-07-22",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "RIGHT_HAND",
     "bowlingStyle": "SLOW_LEFT_ARM",
     "formatEligibility": {
@@ -64756,7 +64756,7 @@
     "dob": "1986-09-26",
     "gender": "MALE",
     "status": "ACTIVE",
-    "role": "BATTER",
+    "role": "ALL_ROUNDER",
     "battingHand": "LEFT_HAND",
     "bowlingStyle": "SLOW_LEFT_ARM",
     "formatEligibility": {
