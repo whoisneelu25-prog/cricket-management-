@@ -39,6 +39,7 @@ export const NewCareerWizard: React.FC<NewCareerWizardProps> = ({ onStartCareer,
   const [difficulty, setDifficulty] = useState<'BEGINNER' | 'NORMAL' | 'PROFESSIONAL' | 'EXPERT'>(
     'NORMAL'
   );
+  const [enableNewGenPlayers, setEnableNewGenPlayers] = useState<boolean>(true);
 
   const selectedTeam =
     INTERNATIONAL_TEAMS.find((t) => t.id === selectedCountryId) || INTERNATIONAL_TEAMS[0];
@@ -76,6 +77,10 @@ export const NewCareerWizard: React.FC<NewCareerWizardProps> = ({ onStartCareer,
     initialSave.saveName = `${selectedTeam.name} Career (${managerName})`;
     initialSave.manager.difficulty = difficulty;
     initialSave.manager.nationality = nationality || selectedTeam.name;
+    initialSave.enableNewGenPlayers = enableNewGenPlayers;
+    if (!enableNewGenPlayers) {
+      initialSave.emergingPlayers = [];
+    }
 
     onStartCareer(initialSave);
   };
@@ -441,6 +446,28 @@ export const NewCareerWizard: React.FC<NewCareerWizardProps> = ({ onStartCareer,
                     <p className="text-[11px] text-[#8b97a3] leading-relaxed">{diff.desc}</p>
                   </div>
                 ))}
+              </div>
+
+              <div className="bg-[#10151c] border border-[#1e2733] p-4 rounded-xl flex items-center justify-between gap-4">
+                <div>
+                  <h4 className="font-bold text-[#e8edf2] text-xs">
+                    New-Gen Academy Players
+                  </h4>
+                  <p className="text-[11px] text-[#8b97a3] mt-0.5">
+                    Generate new young prospects each season with unique nationality-based names.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEnableNewGenPlayers((v) => !v)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold border transition cursor-pointer shrink-0 ${
+                    enableNewGenPlayers
+                      ? 'bg-[#e2b64a]/15 border-[#e2b64a] text-[#ffe9a8]'
+                      : 'bg-[#070a0e] border-[#1e2733] text-[#8b97a3]'
+                  }`}
+                >
+                  {enableNewGenPlayers ? 'ENABLED' : 'DISABLED'}
+                </button>
               </div>
 
               <div className="bg-[#10151c] border border-[#1e2733] p-4 rounded-xl mt-4 space-y-3">

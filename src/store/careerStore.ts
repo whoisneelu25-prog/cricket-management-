@@ -2040,6 +2040,8 @@ export function sanitizeCareerSave(career: CareerSave): CareerSave {
   const emergingPlayers =
     career.emergingPlayers && career.emergingPlayers.length > 0
       ? career.emergingPlayers
+      : career.enableNewGenPlayers === false
+      ? []
       : generateInitialEmergingPlayers();
   const userEmergingIds = emergingPlayers
     .filter((p) => p.countryId === userTeamId)

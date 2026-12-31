@@ -1096,9 +1096,9 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
       finalWicketProb *= 0.94;   // user-friendly Test batting
       aggressionRunFactor *= 1.07;
     } else {
-      // +5% harder in T20I and ODI as requested (was 0.96 / 1.03)
-      finalWicketProb *= 1.01;
-      aggressionRunFactor *= 0.98;
+      // White-ball (T20I & ODI): harder & not a cakewalk for the user
+      finalWicketProb *= 1.06;
+      aggressionRunFactor *= 0.95;
     }
   } else if (ctx.isUserBowling) {
     if (format === 'TEST') {
@@ -1111,15 +1111,14 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
         aggressionRunFactor *= 0.94;
       }
     } else {
-      // White-ball (ODI/T20I): Nerf opponent batters when user is bowling
-      // Reduced multipliers to prevent 4-wicket overs (was 1.28/1.15)
+      // White-ball (ODI/T20I): Opponents fight back harder when user bowls
       const isSecondInnChase = Boolean(ctx.isSecondInnings || (ctx.targetRuns && ctx.targetRuns > 0));
       if (isSecondInnChase) {
-        finalWicketProb *= 1.14;   // was 1.28 — realistic chase pressure, not collapse every game
-        aggressionRunFactor *= 0.88;
+        finalWicketProb *= 1.06;   // was 1.14 — realistic chase fightback
+        aggressionRunFactor *= 0.94;
       } else {
-        finalWicketProb *= 1.08;   // was 1.15
-        aggressionRunFactor *= 0.93;
+        finalWicketProb *= 1.02;   // was 1.08 — competitive 1st innings
+        aggressionRunFactor *= 0.97;
       }
     }
   }
@@ -1308,16 +1307,18 @@ export function simulateDelivery(ctx: DeliveryContext): BallOutcome {
 
   // Format Pacing Calibration (Realistic International Totals + Explosive Smash Mode)
   if (format === 'TEST') {
-    // 3.2 - 3.8 RPO baseline in Tests (scores between 280 - 480 across 80 - 125 overs; higher in Smash/Attacking)
+    // Organic per-match Test tempo variance (no fixed template — scores vary naturally across matches)
+    const pitchHash = (pitch.name || 'default').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const matchTempoVariance = 0.86 + ((pitchHash % 29) / 100); // 0.86x to 1.14x natural venue/match variance
     const testSurfaceTimingMod =
-      ctx.testConditions && ctx.testConditions.pitchWear >= 62
+      (ctx.testConditions && ctx.testConditions.pitchWear >= 62
         ? 0.92
         : ctx.testConditions &&
           ctx.testConditions.ballAgeOvers >= 15 &&
           ctx.testConditions.ballAgeOvers <= 45 &&
           ctx.testConditions.pitchWear < 40
         ? 1.10
-        : 1.02;
+        : 1.02) * matchTempoVariance;
     probSix = (isSmash ? 0.028 : isAttacking ? 0.016 : 0.009) * boundaryMultiplier * testSurfaceTimingMod;
     probFour =
       (isSmash ? 0.105 : isAttacking ? 0.086 : 0.072) *

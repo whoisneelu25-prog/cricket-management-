@@ -1287,6 +1287,7 @@ export interface CareerSave {
 
   // Emerging academy/debutant players generated over multi-year careers
   emergingPlayers?: Player[];
+  enableNewGenPlayers?: boolean;
 
   // Archived historical match summaries from older completed seasons
   archivedMatches?: ArchivedMatchSummary[];

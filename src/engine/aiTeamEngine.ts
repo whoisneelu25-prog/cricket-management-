@@ -1025,7 +1025,8 @@ export function processAnnualPlayerLifecycle(
     };
   });
 
-  // 2. Promote 5 young academy talents for each Core 12 Test nation every new season
+  // 2. Promote 5 young academy talents for each Core 12 Test nation every new season (if enabled)
+  if (career.enableNewGenPlayers !== false) {
   const coreNations = ['IND', 'AUS', 'ENG', 'PAK', 'RSA', 'NZL', 'SL', 'BAN', 'WI', 'AFG', 'IRE', 'ZIM'];
   const slotRoles: PlayerRole[] = ['BATTER', 'BOWLER', 'ALL_ROUNDER', 'BATTER', 'BOWLER'];
   const used = buildUsedNameSets(career.emergingPlayers || []);
@@ -1133,6 +1134,7 @@ export function processAnnualPlayerLifecycle(
     }
     });
   });
+  }
 
   // 3. Refresh AI squads & user sanitized squads so retired players are replaced cleanly
   career.aiTeams = initializeAITeams(career.selectedTeamId, career);
